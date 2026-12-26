@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}: {{BOOK}}</title>
+<meta name="description" content="Chapter {{NUMBER}}, {{TITLE}}: conditional expectation, maximum likelihood estimation and error measurement. A draft chapter by {{AUTHOR}}.">
+<meta name="claude:search" content="A draft textbook chapter on regression, set as a reading page with numbered equations, figures and a section list. Covers conditional expectation, maximum likelihood estimation and error measurement.">
+<link rel="stylesheet" href="assets/style.css">
+<script>
+MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], tags: 'none' },
+  chtml: { fontURL: 'assets/mathjax/output/chtml/fonts/woff-v2' },
+  startup: { pageReady: () => MathJax.startup.defaultPageReady().then(() => {
+    // Let formulas that are wider than a phone screen scroll on their own
+    document.querySelectorAll('.math.inline mjx-container').forEach(m =>
+      m.classList.toggle('too-wide', m.offsetWidth > m.closest('p, figcaption, li').clientWidth));
+  }) }
+};
+</script>
+<script defer src="assets/mathjax/tex-chtml.js"></script>
+</head>
+<body>
+<a class="skip" href="#text">Skip to the text</a>
+<header>
+  <div>
+    <h1>{{TITLE}}</h1>
+    <p>Chapter {{NUMBER}} of <cite>{{BOOK}}</cite> by {{AUTHOR}}. This is a draft, and more sections will follow.</p>
+  </div>
+  {{CURVES}}
+</header>
+<div class="layout">
+  <nav aria-label="Sections">
+    <details open><summary>Sections</summary>
+    <ol>
+{{TOC}}
+    </ol></details>
+  </nav>
+  <main id="text">
+{{BODY}}
+  </main>
+</div>
+<footer><p>Draft. © {{AUTHOR}}, all rights reserved.</p></footer>
+<script>
+if (matchMedia('(max-width: 60rem)').matches) document.querySelector('nav details').open = false;
+const links = [...document.querySelectorAll('nav a')];
+const seen = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(a => a.toggleAttribute('aria-current', a.hash === '#' + e.target.id));
+}), { rootMargin: '-15% 0px -80% 0px' });
+links.forEach(a => { const s = document.getElementById(a.hash.slice(1)); if (s) seen.observe(s); });
+</script>
+</body>
+</html>
