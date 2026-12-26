@@ -10,11 +10,8 @@ permissions:
 concurrency:
   group: pages
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - run: sudo apt-get update && sudo apt-get install -y pandoc poppler-utils
@@ -22,5 +19,13 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
+  # A separate job, so that a failed deployment can be re-run on its own
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v5
