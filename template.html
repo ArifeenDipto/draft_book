@@ -12,13 +12,18 @@ MathJax = {
   tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], tags: 'none' },
   chtml: { fontURL: 'assets/mathjax/output/chtml/fonts/woff-v2' },
   startup: { pageReady: () => MathJax.startup.defaultPageReady().then(() => {
+    // Shrink equations that are slightly too wide for the column
+    document.querySelectorAll('.math.display').forEach(d => {
+      const fit = d.clientWidth / d.scrollWidth;
+      if (fit < 1) d.firstElementChild.style.setProperty('font-size', 105 * Math.max(fit * .97, .78) + '%', 'important');
+    });
     // Let formulas that are wider than a phone screen scroll on their own
     document.querySelectorAll('.math.inline mjx-container').forEach(m =>
       m.classList.toggle('too-wide', m.offsetWidth > m.closest('p, figcaption, li').clientWidth));
   }) }
 };
 </script>
-<script defer src="assets/mathjax/tex-chtml.js"></script>
+<script defer src="assets/mathjax/tex-chtml-full.js"></script>
 </head>
 <body>
 <a class="skip" href="#text">Skip to the text</a>

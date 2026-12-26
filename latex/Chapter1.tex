@@ -26,7 +26,9 @@ After reading this chapter, you will be able to:
 
 \section{Conditional Expectation}
 \label{sec1.1}
-Brief reviews of several concepts from the probability theory are presented below that are used directly in the regression context. For a more detailed treatment, see \cite{rice2007mathematical} \cite{blitzstein2019introduction}.
+
+Brief reviews of several concepts from the probability theory are presented below that are used directly in the regression context. For a more detailed discussion, see \cite{rice2007mathematical} \cite{blitzstein2019introduction}.
+
 \begin{mdframed}[
     frametitle={\colorbox{gray!15}{\strut ~Preliminaries~}}, % Shaded box fits text exactly
     frametitleaboveskip=0pt,
@@ -36,7 +38,7 @@ Brief reviews of several concepts from the probability theory are presented belo
     \textbf{Sample space:} In probability, we deal with experiments where the outcomes occur randomly and the set of all possible outcomes of that experiment is called sample space (let's denote it by $\Omega$). For example if we roll a fair six sided die once, any number from $1$ to $6$ can appear in the top face, so the sample space $\Omega$ of this experiment comprises of the numbers $\Omega = \{1, 2, 3, 4, 5, 6\}$. The probability of rolling any number from this sample space is $\frac{1}{6}$.\\
     \textbf{Random variable:} A random variable is a function that maps the sample space of an experiment to the real numbers $\mathbb{R}$. For example, if we roll a die $10$ times then the sample space has $6^{10}$ outcomes. If we define a random variable $V$ (denoted by a capital letter) that counts how many times the number $4$ appears, then $V$ takes value from $0$ to $10$. The randomness appears in the variable because of the randomness of the experiment's outcome. A random variable can become discrete or continuous. A discrete random variable takes finite or countably infinite list of values. The random variable $V$ is a discrete random variable. \\
     \textbf{Probability distribution:} The distribution of a random variable specifies the probabilities of all events associated with it. For example, the distribution of $V$ of the previous example can answer the probability of getting $3$ fours $P(V=3)$ or $5$ or more $P(V\ge 5)$. This distribution is determined by the $11$ probabilities $P(V=k)$, $k=0,1,\dots,10$.\\
-    \textbf{Probability mass function:} For a discrete random variable the distribution is expressed through probability mass function (PMF). If $V$ is the discrete random variable that takes the values from the set $\{0,1, 2, 3,4, 5, 6,7,8,9,10\}$ then the function $P_{\scriptscriptstyle V}(k) = P(V = k)$, for $k=0,1,\dots,10$ is called PMF of $V$. Figure \ref{fig:PMF_CDF}(a) depicts the distribution of $V$. The distribution of a random variable either discrete or continuous can also be expressed using cumulative distribution function (CDF). The CDF of a random variable, say $V$ is the function given by $F_{V}(k) = P(V\leq k)$. The function $F_V(k)$ is the probability of rolling at most $k$ fours. It starts at $P(V=0)$, increases by $P(V=k)$ at each integer $k$, and reaches $1$ at $k=10$ (Figure~\ref{fig:Fig2}(b)).\\
+    \textbf{Probability mass function:} For a discrete random variable it's probability distribution is expressed through probability mass function (PMF). If $V$ is the discrete random variable that takes the values from the set $\{0,1, 2, 3,4, 5, 6,7,8,9,10\}$ then the function $P_{\scriptscriptstyle V}(k) = P(V = k)$, for $k=0,1,\dots,10$ is called PMF of $V$. Figure \ref{fig:PMF_CDF}(a) depicts the distribution of $V$. The distribution of a random variable either discrete or continuous can also be expressed using cumulative distribution function (CDF). The CDF of a random variable, say $V$ is the function given by $F_{V}(k) = P(V\leq k)$. The function $F_V(k)$ is the probability of rolling at most $k$ fours. It starts at $P(V=0)$, increases by $P(V=k)$ at each integer $k$, and reaches $1$ at $k=10$ (Figure~\ref{fig:PMF_CDF}(b)).\\
     
 \begin{center}
     \captionsetup{type=figure}
@@ -53,6 +55,7 @@ Brief reviews of several concepts from the probability theory are presented belo
     \caption{PMF and CDF of $V$, the number of 4s in 10 rolls.}
     \label{fig:PMF_CDF}
 \end{center}
+
 \textbf{Probability density function:}A continuous random variable takes any real value in an interval, for example the entire real line or $(0,\infty)$. Its CDF $F_V(v)$ is continuous, and where it is differentiable, its derivative $f_V(v)=\frac{dF_V(v)}{dv}$ is called the probability density function (PDF). Conversely, $F_V(v)=\int_{-\infty}^{v} f_V(t)\,dt$. As a simple example of a continuous random variable, let $T$ be the waiting time (in minutes) until the next bus, modeled as exponential with rate $\lambda=0.5$. Its PDF is $f_T(t)=\lambda e^{-\lambda t}$ for $t\ge 0$ (and $0$ otherwise), and its CDF is
 \[
 F_T(t)=\int_0^t f_T(s)\,ds = 1-e^{-\lambda t}, \qquad t\ge 0.
@@ -76,12 +79,12 @@ Unlike the PMF, the value of $f_T(t)$ is not a probability; probabilities are ar
     \caption{PDF and CDF of an exponential random variable with $\lambda=0.5$.}
     \label{fig:PDF_CDF}
 \end{center}
-
 \end{mdframed}
  
-Suppose we want to study the heights of male adults in the UK. Let $\Omega$ be the sample space or set of all such adults, and let $H:\Omega \rightarrow \mathbb{R}$ be the random variable that maps each adult to his height $H(\omega)=h$. To conduct this study, say we randomly select $n$ adults $\omega_1,\dots,\omega_n$ from $\Omega$ and measure their heights, giving the sample $(h_1,h_2,\dots,h_n)$, where $h_i=H(\omega_i)$. The randomness comes from the random selection of an adult, i.e., before the selection the value of $H(\omega)$ could be any positive number but after measurement $H(\omega)$ crystallizes into a single number. If we measure only those $n < N$ of the $N$ adults in the population, the data obtained are called sample data, a subset of the population used to study the entire group. But if we keep measuring heights and eventually reach the entire adult population $(n \to N)$, then the data obtained this way are called population data. The population data can often be modeled as a specific probability distribution, either discrete or continuous. Sample data are then regarded as random draws from this same distribution. For discrete distributions, we describe the probability model using a probability mass function (PMF) and for continuous distribution it is called probability density function (PDF). 
+Suppose we want to study the heights of male adults in the UK. Let $\Omega$ be the sample space or set of all such adults, and let $H:\Omega \rightarrow \mathbb{R}$ be the random variable that maps each adult to his height $H(\omega)=h$. To conduct this study, say we randomly select $n$ adults $\omega_1,\dots,\omega_n$ from $\Omega$ and measure their heights, giving the sample of height values $(h_1,h_2,\dots,h_n)$, where $h_i=H(\omega_i)$. The randomness comes from the random selection of an adult, i.e., before the selection, the value of $H(\omega)$ could be any positive number but after measurement $H(\omega)$ crystallizes into a single number. If we measure only those $n < N$ of the $N$ adults in the population, the data obtained are called sample dataset, a subset of the population used to study the entire group. But if we keep measuring heights and eventually reach the entire adult population $(n \to N)$, then the data obtained this way are called population dataset. The population dataset can often be modeled as a specific probability distribution, either discrete or continuous. Sample dataset are then regarded as random draws from this same distribution. For discrete distributions, we describe the probability model using a probability mass function (PMF) and for continuous distribution it is called probability density function (PDF). 
 
 The most commonly used continuous distribution is the normal distribution written as $\mathcal{N}(\mu, \sigma^2)$ having two parameters mean $\mu$ and variance $\sigma^2$ or standard deviation $\sqrt{\sigma^2} = \sigma$. For the adult height population data, we assume $H$ follows normal distribution $H \sim \mathcal{N}(\mu_{\scriptscriptstyle  H}, \sigma_{\scriptscriptstyle  H}^2)$ with mean $\muH$ and variance $\sigH^2$. We express the PDF of this normal distribution as follows,
+
 \begin{equation}
     f_{\scriptscriptstyle H}(h) = \frac{1}{\sqrt{2\pi\sigH^2}}e^{-\frac{(h-\muH)^2}{2\sigH^2}}
     \label{eqn:h_pdf}
@@ -91,14 +94,15 @@ The most commonly used continuous distribution is the normal distribution writte
     \centering
     \includegraphics[width=0.5\linewidth]{images/Height_Hist_PDF.pdf}
     \caption{PDF of the assumed population distribution of male adult heights,
-$\mathcal{N}(175.80, 49)$ (solid line), and the histogram of a random sample of
-$n = 1000$ heights. The dashed line marks the mean $\muH$.}
+    $\mathcal{N}(175.80, 49)$ (solid line), and the histogram of a random sample of
+    $n = 1000$ heights. The dashed line marks the mean $\muH$.}
     \label{fig:Fig1}
 \end{figure}
 
-The mean $\muH$ of this normal distribution represents the height with maximum probability density, whereas the variance $\sigH^2$ explains how spread out the height samples are around the mean height $\muH$. Figure \ref{fig:Fig1} shows the PDF of $H$, where we assume population mean $\muH=175.80\,cm$ and population variance $\sigH^2 = 49\,cm^2$. The mean $\muH$ can be computed from the expectation of $H$ written as $E(H) = \int_{-\infty}^{+\infty} hf_{\scriptscriptstyle H}(h)dh$, i.e., the sum of height values of $H$ multiplied by their densities. Similarly, the variance $\sigH^2$ can be computed from $Var(H) =  \int_{-\infty}^{+\infty}(h-\muH)^2f_{\scriptscriptstyle H}(h)dh$. 
+The mean $\muH$ of this normal distribution represents the height with maximum probability density, whereas the variance $\sigH^2$ explains how spread out the height samples are around the mean height $\muH$. Figure \ref{fig:Fig1} shows the PDF of $H$, where we assume population mean $\muH=175.80\,\text{cm}$ and population variance $\sigH^2 = 49\,\text{cm}^2$. The mean $\muH$ can be computed from the expectation of $H$ written as $E(H) = \int_{-\infty}^{+\infty} hf_{\scriptscriptstyle H}(h)dh$, i.e., the sum of height values of $H$ multiplied by their densities. Similarly, the variance $\sigH^2$ can be computed from $Var(H) =  \int_{-\infty}^{+\infty}(h-\muH)^2f_{\scriptscriptstyle H}(h)dh$. 
 
-Since now you know the mean and variance of adult male height population, if a random adult walks to you and asks you to guess his height, then what will be your best guess? Think about a moment based on our above discussion. Your best guess is the mean height $\muH$. The height population follows normal distribution for which the mean $\muH$ coincides with its mode. Also you see in Figure \ref{fig:Fig1} the probability density of the mean height is the highest, meaning height values are most densely distributed around the mean height value compared to other values. Therefore your best guess is the mean height for that random male adult. But height itself can be influenced by other factors, for example weight, genes of parents, geography, ethnicity, age etc. If we consider other variables, for example weight, while guessing height, then our guess of height value might become more precise for that particular random adult. Technically, the mean height $\muH$ as the best guess without considering other factors is known as unconditional mean height and the corresponding distribution is called the marginal or uncoditional distribution. 
+Since now you know the mean and variance of adult male height population, if a random adult walks to you and asks you to guess his height, then what will be your best guess? Think about a moment based on our above discussion. Your best guess is the mean height $\muH$. The height population follows normal distribution for which the mean $\muH$ coincides with its mode. Also you see in Figure \ref{fig:Fig1} the probability density of the mean height is the highest, meaning height values are most densely distributed around the mean height value compared to other values in the distribution. Therefore your best guess is the mean height for that random male adult. But height itself can be influenced by other factors, for example weight, genes of parents, geography, ethnicity, age etc. If we consider other variables, for example weight, while guessing height, then our guess of height value might become more precise for that particular random adult. Technically, the mean height $\muH$ as the best guess without considering other factors is known as unconditional mean height and the corresponding distribution is called the marginal or uncoditional distribution (Figure \ref{fig:Fig1}). 
+
 \begin{figure}[!htb]
     \centering
     \begin{subfigure}[b]{0.45\textwidth}
@@ -119,17 +123,21 @@ the conditional density of $H$ given $W = 95\,kg$.}
 
 Suppose during our data collection process of measuring the adults height, we measured their weights as well. Let $W$ be the weight random variable following normal distribution $\mathcal{N}(\muW, \sigW^2)$. We also assume that there is a linear relationship between $H$ and $W$ and these two variables are positively correlated. Since now we have two random variables, unlike equation \ref{eqn:h_pdf} which expresses the marginal distribution of $H$, now we will observe a joint distribution of $H$ and $W$. Figure \ref{fig:Fig2}(a) illustrates the joint PDF of height and weight population data where we assume $\muW = 85.7$ Kg and $\sigW =15$ Kg. Now, slicing the joint distribution at a specific weight $W=w$ gives the conditional distribution $H|W=w \sim \mathcal{N}( \muHW, \sigHW^2)$ at $w$, which is a univariate normal distribution. In plain language, this conditional distribution gives us the height distribution of all the adults whose weight is $w$. This slicing operation is illustrated in Figure \ref{fig:Fig2}(b). Therefore, our guess of height by knowing his weight shifts from unconditional mean $\muH$ to conditional mean height $\muHW$, which is more precise than guessing without knowing anything about that adult. If we condition on more variables like genes, ethnicity or age, then our precision of guessing height might improve progressively. 
 
-Now let’s investigate the mean of $\mathcal{N}(\muHW, \sigHW^2)$ for weight $W=w$ through simulation to further develop our intuition. Mathematically we can express the PDF of this conditional distribution as follows, 
-%[Rice; Chapter 4, page 147],
+Now let’s investigate the mean of $\mathcal{N}(\muHW, \sigHW^2)$ for weight $W=w$ through simulation to further develop our intuition. Mathematically we can express the PDF of this conditional distribution as follows \cite[p.~147]{rice2007mathematical},
+
 \begin{equation}
     f_{\scriptscriptstyle H|w}(h|w) = \frac{1}{\sqrt{2\pi\sigHW^2}}e^{-\frac{(h-\muHW)^2}{2\sigHW^2}}
 \end{equation}
-The following equation expresses the analytical form the conditional mean $\muHW$ \cite[p.~153]{rice2007mathematical},
+
+The following equation expresses the analytical form the conditional mean $\muHW$ in the exponential of the above expression \cite[p.~153]{rice2007mathematical},
+
 \begin{equation}
 \muHW = \muH + \rho \frac{\sigH}{\sigW} (w-\muW)
 \label{eqn:cond_mean_h}
 \end{equation}
+
 where, $\rho$ is the correlation coefficient. In general we can write equation \ref{eqn:cond_mean_h} as $\muHW = aw+b$. It means the conditional mean $\muHW$ is a linear function of $W$, i.e., as the observed weights $W=w$ changes, the conditional mean $\muHW$ changes linearly. In Matlab, we set $W=95.0$ Kg as observed weight and $\rho = 0.45$ for the simulation. Figure \ref{fig:Fig3}(a) shows a black dashed line over the contour plot of the joint distribution of $H$ and $W$ indicating the observed weight $W=95.0$ Kg, while Figure \ref{fig:Fig3}(b) shows the marginal and conditional distribution of $H$. 
+
 \begin{figure}[!htb]
     \centering
     \begin{subfigure}[b]{0.45\textwidth}
@@ -152,12 +160,12 @@ the mean and makes the density narrower.}
 \end{figure}
 
 From the conditional distribution in Figure \ref{fig:Fig3}(b), and equation \ref{eqn:cond_mean_h}, we see our guess of the adult’s height has shifted from $\muH = 175.80\,cm $ to $\muHW = 177.75\,cm$. In other words, our guess of height has become more precise for that particular adult, because we are now guessing within the group of adults whose weight is $W=w$. Also, knowing the weight reduced the uncertainty of guessing height at some degree based on the correlation value $\rho$. We numerically compute the uncertainty or marginal variance of $H$ that has been reduced from $49\,cm^2$ to $39.08\,cm^2$ based on the following analytical expression of conditional variance \cite[p.~154]{rice2007mathematical},
+
 \begin{equation}
     \sigHW^2 = \sigH^2(1 - \rho^2)
 \end{equation}
-Hence, depending on the correlation of these two variables, conditioning can improve our guess of $H$. If we assume  $\rho=1.0$ then the uncertainty would reduce to $0$ and instead of a distribution, we would get a delta function at $\muHW$. However, since in our simulation the $\rho<1.0$ therefore some uncertainty will be there and can be further reduced by conditioning on additional variables like genes or age if they are correlated. Figure \ref{fig:Fig4}(a) shows that the $\muHW$ is a linear function of $\rho$. However, if there were no correlation between weight and height, then knowing weight would not help us to increase precision for guessing height, i.e., at $\rho=0$, the conditional mean would be equal to the marginal mean. Figure \ref{fig:Fig4}(a) shows the black dashed line representing $\muH$ intersects $\muHW$ at $\rho=0$. On the other hand, Figure \ref{fig:Fig4}(b) shows that for 0 correlation the conditional variance falls back to the marginal variance, otherwise correlated conditioning variable can reduce uncertainty for having linear relationship. 
 
-Now, we see how $\muHW$ changes as we change our observation of weights. Figure \ref{fig:Fig5} shows that the conditional mean changes linearly as we change the weight value in the x-axis. Since we assumed that the height and weights are positively correlated, therefore the lines depicting the conditional mean of $H$ for various $\rho$ shows an upward trend. 
+Hence, depending on the correlation of these two variables, conditioning can improve our guess of $H$. If we assume  $\rho=1.0$ then the uncertainty would reduce to $0$ and instead of a distribution, we would get a delta function at $\muHW$. However, since in our simulation the $\rho<1.0$ therefore some uncertainty will be there and can be further reduced by conditioning on additional variables like genes or age if they are correlated. Figure \ref{fig:Fig4}(a) shows that the $\muHW$ is a linear function of $\rho$. However, if there were no correlation between weight and height, then knowing weight would not help us to increase precision for guessing height, i.e., at $\rho=0$, the conditional mean would be equal to the marginal mean. Figure \ref{fig:Fig4}(a) shows the black dashed line representing $\muH$ intersects $\muHW$ at $\rho=0$. On the other hand, Figure \ref{fig:Fig4}(b) shows that for 0 correlation the conditional variance falls back to the marginal variance, otherwise correlated conditioning variable can reduce uncertainty for having linear relationship. 
 
 \begin{figure}[!htb]
     \centering
@@ -180,17 +188,26 @@ $|\rho|$ approaches $1$. The dotted lines mark $\rho = 0.45$.}
     \label{fig:Fig4}
 \end{figure}
 
-The thick blue line corresponds to the current correlation, $\rho = 0.45$. This line is the regression line of $H$ given $W$. The line passes through the point of means $(\muW, \muH)$. With $\rho = 0.45$, a weight value one standard deviation above $\muW$ predicts a height only $0.45$ standard deviations above $\muH$, so predictions are pulled towards $\muH$. The Gaussian curves drawn at various values of $w$ show the conditional distributions $H|W = w \sim \mathcal{N}(\muHW, \sigHW^2)$ for $\rho = 0.45$, with the red curve at the observed weight $w = 95$. Each curve is centered on the line, and all have the same width, because $\sigHW^2 = \sigH^2(1 - 0.45^2) \approx 0.80\,\sigH^2$ does not depend on $w$. Since $\rho^2 \approx 0.20$, any given weight value explains only about 20\% of the variance in height, and the conditional standard deviation, $\sigHW \approx 0.89\,\sigH$, is only about 11\% smaller than $\sigH$. We can also express the conditional mean $\muHW$ in terms of conditional expectation as follows,
+Now, we discuss how $\muHW$ changes as we change our observation of weights. Figure \ref{fig:Fig5} shows that the conditional mean changes linearly as we change the weight value in the x-axis. Since we assumed that the height and weights are positively correlated, therefore the lines depicting the conditional mean of $H$ for various $\rho$ shows an upward trend.
+The thick blue line corresponds to the current correlation, $\rho = 0.45$. This line is the regression line of $H$ given $W$, tracing the conditional means $E[H | W = w]$. Changing $\rho$ changes only its slope, so all the lines cross at the joint mean ($\muW$, $\muH$), shown as the black dot. With $\rho = 0.45$, a weight value one standard deviation above $\muW$ predicts a height only $0.45$ standard deviations above $\muH$, so predictions are pulled towards $\muH$. The Gaussian curves drawn at various values of $w$ show the conditional distributions $H|W = w \sim \mathcal{N}(\muHW, \sigHW^2)$ for $\rho = 0.45$, with the red curve at the observed weight $w = 95$. Each curve is centered on the line, and all have the same width, because $\sigHW^2 = \sigH^2(1 - 0.45^2) \approx 0.80\,\sigH^2$ does not depend on $w$. Since $\rho^2 \approx 0.20$, any given weight value explains only about 20\% of the variance in height, and the conditional standard deviation, $\sigHW \approx 0.89\,\sigH$, is only about 11\% smaller than $\sigH$. We can also express the conditional mean $\muHW$ in terms of conditional expectation as follows,
+
 \begin{equation}
     E(H|W=w)= \int_{-\infty}^{+\infty}hf_{\scriptscriptstyle H|w}(h|w)dh
     \label{eqn:best_guess}
 \end{equation}
 
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{Figures/regression_line.pdf}
+    \caption{The conditional mean $E[H \mid W = w]$ is a linear function of $w$, and its
+slope increases with $\rho$. All lines pass through the mean $(\mu_W, \mu_H)$. The
+vertical curves show the conditional density of $H$ at different weights for
+$\rho = 0.45$. They all have the same width.}
+    \label{fig:Fig5}
+\end{figure}
+
 Notice that for given $w$, we integrate over $h$ alone, hence $E(H|W=w)$ is a function of $w$ only. 
-If this quantity exists for every possible $W=w$ then we can write $E(H|W)$, which is also a random variable. After knowing a specific weight $w$, $E(H|W)$ crystallizes into $E(H|W=w)$. However, equation \ref{eqn:best_guess} needs an evaluation of $f_{\scriptscriptstyle H|w}(h|w) = \frac{f_{H,W}(h,w)}{f_W(w)}$ to compute the best guess, which in practice not feasible because of the unknown joint distribution. 
-
-%Later in this book, we will see this conditional expectation as the \textbf{optimal prediction function} of a regression model.
-
+If this quantity exists for every possible $W=w$ then we can write $E(H|W)$, which is also a random variable. After knowing a specific weight $w$, $E(H|W)$ crystallizes into $E(H|W=w)$. However, equation \ref{eqn:best_guess} needs an evaluation of $f_{\scriptscriptstyle H|w}(h|w) = \frac{f_{H,W}(h,w)}{f_W(w)}$ to compute the best guess, which in practice not feasible because of the unknown joint distribution. Later in this book, we will see this conditional expectation as the optimal prediction function of a regression model.
 
 \textbf{Summary:} Without any other information, our best guess of an adult's
 height is the mean $\muH$ of the marginal distribution. Once we know his weight
@@ -206,20 +223,14 @@ we assumed that the parameters ($\muH$ and $\sigH^2$) of the distributions are k
 section, we estimate them from a sample.
 
 
-\begin{figure}
-    \centering
-    \includegraphics[width=0.5\linewidth]{Figures/regression_line.pdf}
-    \caption{The conditional mean $E[H \mid W = w]$ is a linear function of $w$, and its
-slope increases with $\rho$. All lines pass through the mean $(\mu_W, \mu_H)$. The
-vertical curves show the conditional density of $H$ at different weights for
-$\rho = 0.45$. They all have the same width.}
-    \label{fig:Fig5}
-\end{figure}
+
 \section{Maximum Likelihood Estimation}
 \label{sec:mle}
+
 Our discussion in the previous section is based on the assumption of population mean and population variance which represents the parameter of the distribution of population data. However, in reality, we don't have access to measure every adult's height to form the entire population data of UK male adults. Through a survey, we might obtain the heights of some adults (who are willing to participate in the survey), which represent a sample drawn from the entire group of UK adults population. This is true for the case of weight also. Ideally, if we could form the entire population dataset of heights (by incorporating all the adults in the UK, which is nearly impossible), we could easily compute the parameter values mean $\muH$ and standard deviation $\sigH$, but in reality we only have access to a sample of the population dataset through survey or experimentation. Therefore, our goal here is to approximate the population distribution by estimating the population parameters $\muH$ and $\sigH^2$ from the sample that we collect from the survey. There are several methods available in the literature that can be used to estimate the values of these population parameters, but we explain a widely applied method called Maximum Likelihood Estimation (MLE). Although we don’t have the population dataset, for the sake of understanding, we already assumed the population mean $\muH =175.80\, cm$ and variance $\sigH^2 =49\, cm^2$. As we said in the previous section, our sample contains $n$ adult's height and we call each measured height as a member of the sample dataset. 
 
-Mathematically, we can represent our sample of size $n$ as $\mathcal{D}=\{H_1,H_2,...,H_n\}$, where we assume that each sample member $H_n$ is independently and identically distributed (i.i.d), meaning each adult’s height is drawn independently from the same population distribution $H$. It is important to realize that each sample member is a random variable, i.e., before measuring each participating adult’s height, the sample members could take any value. After measuring the heights of the adults from the participating group, we end up with specific height values for the sample members. Therefore, our sample $\mathcal{D}$ now becomes $\mathcal{D}=\{h_1,h_2,...,h_n\}$; where the small $h_i$’s are the realizations of the random variables $H_i$. Depending on this sample of size $n$ we use MLE to estimate the population mean $\muH$ and variance $\sigH^2$. We will also see that as we increase the size $n$ of the sample dataset, the MLE estimated values of these parameters become more accurate or become closer to the original population parameter values. From probability theory, we know if two events are independent then their joint probability is given by the product of the marginal probabilities of each independent event. Since our sample dataset $X$ is i.i.d, we write the joint probability density function as the product of the individual sample member’s marginal PDF. For each sample member, the marginal probability density function is,	
+Mathematically, we can represent our sample of size $n$ as $\mathcal{D}=\{H_1,H_2,...,H_n\}$, where we assume that each sample member $H_n$ is independently and identically distributed (i.i.d), meaning each adult’s height is drawn independently from the same population distribution $H$. It is important to realize that each sample member is a random variable, i.e., before measuring each participating adult’s height, the sample members could take any value. After measuring the heights of the adults from the participating group, we end up with specific height values for the sample members. Therefore, our sample $\mathcal{D}$ now becomes $\mathcal{D}=\{h_1,h_2,...,h_n\}$; where the small $h_i$’s are the realizations of the random variables $H_i$. Depending on this sample of size $n$ we use MLE to estimate the population mean $\muH$ and variance $\sigH^2$. We will also see that as we increase the size $n$ of the sample dataset, the MLE estimated values of these parameters become more accurate or become closer to the original population parameter values. From probability theory, we know if two events are independent then their joint probability is given by the product of the marginal probabilities of each independent event. Since our sample dataset $\mathcal{D}$ is i.i.d, we write the joint probability density function as the product of the individual sample member’s marginal PDF. For each sample member, the marginal probability density function is,	
+
 \begin{equation}
     \begin{split}
         f_{\scriptscriptstyle \mathcal{D}}(h_1|\muH, \sigH^2) &= Ce^{-\frac{(h_1-\muH)^2}{2\sigH^2}}\\
@@ -229,12 +240,16 @@ Mathematically, we can represent our sample of size $n$ as $\mathcal{D}=\{H_1,H_
         f_{\scriptscriptstyle \mathcal{D}}(h_n|\muH, \sigH^2) &= Ce^{-\frac{(h_n-\muH)^2}{2\sigH^2}}
     \end{split}
 \end{equation}
+
 where $C = 1/\sqrt{2\pi\sigH^2}$. Thus, the joint probability density function can be written as the product of the marginal PDFs,
+
 \begin{equation}
     p(\mathcal{D}|\muH, \sigH^2) = \prod_{i=1}^n f_\mathcal{D}(h_i|\muH, \sigH^2)
     \label{eqn:joint_likelihood}
 \end{equation}
+
 Equation \ref{eqn:joint_likelihood} has two interpretations depending on which side of the bar we are considering as a fixed value. What I mean is if we consider the parameters $\muH$ and $\sigH^2$ as the fixed known values, then equation \ref{eqn:joint_likelihood} represents the joint probability density function of the sample $\mathcal{D}$. On the contrary, if we consider $\mathcal{D}$ as fixed sample values for a particular survey and let the parameters  $\muH$  and $\sigH^2$ vary then the equation represents the likelihood function $L(\muH, \sigH^2|\mathcal{D})$ of $\mathcal{D}$. The likelihood function defines how plausible the sample $\mathcal{D}$  is for different values of $\muH$ and $\sigH^2$. MLE finds the specific values of $\muH$ and $\sigH^2$ based on the fixed sample dataset $\mathcal{D}$ at which the likelihood function is maximized. In other words, for the MLE estimated values of $\muH$ and $\sigH^2$, the probability of observing or getting that particular sample set $\mathcal{D}$ from the survey is maximum. Instead of maximizing equation \ref{eqn:joint_likelihood} directly it is easier to maximize the logarithm of $p(\mathcal{D}|\muH, \sigH^2)$. We write the log-likelihood function as \cite[p.~27]{bishop2006pattern}, %[Bishop, chap 1]
+
 \begin{equation}
     \ln p(\mathcal{D}|\muH, \sigH^2) = -\frac{1}{2\sigH^2} \sum_{i=1}^n(h_i-\muH)^2 - \frac{n}{2} \ln \sigH^2 -\frac{n}{2} \ln (2\pi)
     \label{eqn:LogMLE}
@@ -254,50 +269,61 @@ Equation \ref{eqn:joint_likelihood} has two interpretations depending on which s
         \caption{}
         \label{fig:sub2}
     \end{subfigure}
-    \caption{(a) The contour plot of the joint distribution of H and W where the black dashed line indicates the observed weight value of 95 Kg. (b) The marginal and conditional distribution of height.}
+    \caption{Log-likelihood of a sample of $n = 30$ heights as a function of (a) $\mu_H$
+and (b) $\sigma_H$, with the other parameter fixed at its estimate. The red circles
+mark the maximum likelihood estimates, and the dashed lines mark the true values.}
     \label{fig:Fig6}
 \end{figure}
+
 If we differentiate this log-likelihood function with respect to $\muH$, then at the value of $\muH$ where the derivative is $0$ is a stationary point on this function; whether that point represents local maxima, minima or saddle point of the function is then determined by the second derivative condition. The blue curve in figure \ref{fig:Fig6}(a) depicts the log likelihood function in equation \ref{eqn:LogMLE} with respect to $\muH$ which is a concave function and has a single global maximum. The red dot on the curve where the derivative is zero with respect to $\muH$ is the stationary point of this function, which the second derivative confirms is the maximum. It is evident from this figure that the value of $\muH=175.04\,cm$ that maximizes this function is not exactly the true population mean $\muH = 175.80\, cm$ but close to it. Therefore, the value of $\muH$ that maximizes the log-likelihood function is the estimated value (denoted by $\hat{\muH}$) from MLE. We write the solution of derivative of the log-likelihood function with respect to $\muH$ as follows,
 
 \begin{equation}
     \hat{\muH} = \frac{1}{n} \sum_{i=1}^n h_i
     \label{eqn:MLE_sample_mean}
 \end{equation}
-which is the mean of the sample dataset $\mathcal{D}$ and called \textbf{sample mean}. Similarly, if we maximize the log-likelihood function with respect to $\sigH^2$, then we get the following MLE solution,
+
+which is the mean of the sample dataset $\mathcal{D}$ and called sample mean. Similarly, if we maximize the log-likelihood function with respect to $\sigH^2$, then we get the following MLE solution,
 
 \begin{equation}
     \hat{\sigH^2} = \frac{1}{n} \sum_{i=1}^n (h_i-\hat{\muH})^2
     \label{eqn:MLE_sample_variance}
 \end{equation}
 
-which is called the \textbf{sample variance} of the sample dataset $\mathcal{D}$ computed with respect to sample mean $\hat{\muH}$. Now if we go back to equation \ref{eqn:joint_likelihood} and plug these estimated values of $\hat{\muH}=175.04\, cm$ and $\hat{\sigH^2}=58.72\, cm^2$ then the probability of observing this particular height values of $\mathcal{D}$ from the survey is maximum. 
+which is called the sample variance of the sample dataset $\mathcal{D}$ computed with respect to sample mean $\hat{\muH}$. Now if we go back to equation \ref{eqn:joint_likelihood} and plug these estimated values of $\hat{\muH}=175.04\, cm$ and $\hat{\sigH^2}=58.72\, cm^2$ then the probability of observing this particular height values of $\mathcal{D}$ from the survey is maximum. 
 
 We now gradually increase the size $n$ of the sample $\mathcal{D}$, and investigate how increasing the members in the sample dataset affect the estimated parameter values of the population dataset by MLE. In Matlab, we set $n = \{5, 25, 50, 100, 500, 1000\}$. Figure \ref{fig:Fig7} shows the log-likelihood function from equation \ref{eqn:LogMLE} with respect to $\muH$ for these varying $n$. It is evident that as we increase the number of sample members in $\mathcal{D}$, the MLE estimated mean $\hat{\muH}$ gets closer and closer to the original population mean $\muH$. For variance we also observe similar effect in figure \ref{fig:Fig8}. Therefore, we say if $n$ approaches infinity then the MLE estimated mean or variance converges to the true population mean and variance \cite[p.~275]{rice2007mathematical}. This process of estimating the population mean and variance from the sample dataset by maximizing the log-likelihood function with respect to the parameters is known as Maximum Likelihood estimation. 
 
 \begin{figure}[!htb]
     \centering
     \includegraphics[width=0.8\linewidth]{Figures/MLE_Mean.pdf}
-    \caption{ As the size of n grows from 5 to 1000, these plots show the MLE estimated $\hat{\muH}$ gets closer to the assumed true population mean $\muH$. The red circular dot coincides with the black dashed line.}
+    \caption{ Log-likelihood as a function of $\mu_H$ for samples of increasing size $n$.
+The estimate $\hat{\mu}_H$ (red circle) tends to get closer to the true mean $\mu_H$
+(dashed line) as $n$ grows.}
     \label{fig:Fig7}
 \end{figure}
 
 \begin{figure}[!htb]
     \centering
     \includegraphics[width=0.8\linewidth]{Figures/MLE_Variance.pdf}
-    \caption{ As the size of $n$ grows from 5 to 1000, these plots show the MLE estimated $\hat{\sigH}$ gets closer to the assumed true population standard deviation $\sigH$. The red circular dot coincides with the black dashed line.}
+    \caption{ Log-likelihood as a function of $\sigma_H$ for samples of increasing size
+$n$. The estimate $\hat{\sigma}_H$ (red circle) tends to get closer to the true
+standard deviation $\sigma_H$ (dashed line) as $n$ grows.}
     \label{fig:Fig8}
 \end{figure}
 
 \begin{figure}[!htb]
     \centering
     \includegraphics[width=0.5\linewidth]{images/mle_mean_bias.pdf}
-    \caption{On average the MLE estimated $\hat{\mu_H}$ always stays close to the true population mean $\mu_H$.}
-    \label{fig:Fig9}
+    \caption{Average of the estimate $\hat{\mu}_H$ over $N = 2000$ samples for each
+sample size $n$. The average stays within about $0.03\,cm$ of the true mean
+$\mu_H = 175.80\,cm$ (dashed line), even for small $n$, because $\hat{\mu}_H$ is
+unbiased.}
+    \label{fig:mle_mean_bias}
 \end{figure}
 
 Now, we repeat these surveys $N$ times for each different sample $\mathcal{D}$ of size $n$, meaning for each $n$, we take $N$ different group of UK adults and record their height values. After the $N$ repeated experiments, we end up with $N$ different sample dataset for each $n$. For each sample dataset of size $n$, if we apply MLE or in other words if we first take the sample mean $\hat{\muH}$ using equation \ref{eqn:MLE_sample_mean} and then using this sample mean to compute sample variance using equation \ref{eqn:MLE_sample_variance}, we will have $N$ different $\hat{\muH}$ and $\hat{\sigH^2}$. At first skim this process might seem hard to follow, so let’s see a concrete example, For $n = 5$ and $N = 100$, we take $100$ different adult groups where each group has $5$ adults. Thus, we end up with $100$ different sample dataset of size $5$. Now if we apply equation \ref{eqn:MLE_sample_mean} and \ref{eqn:MLE_sample_variance} for each of $100$ sample dataset of size $5$, we get $100$ different values of sample mean and sample variance. Since each different adult group was random, therefore the $100$ values of the sample mean and variance will be random as well. Averaging these $100$ random sample mean and variance shows an interesting phenomena that we investigate through simulation. 
 
-In Matlab, we set $N=2000$ which produced $2000$ sample dataset for each $n$. Now following equation \ref{eqn:MLE_sample_mean} and \ref{eqn:MLE_sample_variance}, the simulation computes the sample mean and variance for these $2000$ sample dataset for each $n$. If we now take the average of these $2000$ sample mean $\hat{\muH}$ for each $n$ and create a plot, we will get figure \ref{fig:Fig9}. From this figure, we see on average the sample mean $\hat{\muH}$ is always near the true population mean $\mu_H$. Theoretically, for any $n$, on average the MLE estimated mean is equal to the true mean. Mathematically,
+In Matlab, we set $N=2000$ which produced $2000$ sample dataset for each $n$. Now following equation \ref{eqn:MLE_sample_mean} and \ref{eqn:MLE_sample_variance}, the simulation computes the sample mean and variance for these $2000$ sample dataset for each $n$. If we now take the average of these $2000$ sample mean $\hat{\muH}$ for each $n$ and create a plot, we will get figure \ref{fig:mle_mean_bias}. From this figure, we see on average the sample mean $\hat{\muH}$ is always near the true population mean $\muH$. Theoretically, for any $n$, on average the MLE estimated mean is equal to the true mean. Mathematically,
 
 \begin{equation}
     E[\hat{\muH}] = \muH
@@ -305,13 +331,16 @@ In Matlab, we set $N=2000$ which produced $2000$ sample dataset for each $n$. No
 
 The bias of an estimator $\hat{\theta}$ is the difference between its expected
 value and the true value,
+
 \begin{equation}
     \mathrm{Bias}(\hat{\theta}) = E[\hat{\theta}] - \theta.
     \label{eqn:bias_definition}
 \end{equation}
+
 An estimator is called unbiased if its bias is $0$. Here,
 $E[\hat{\muH}] - \muH = 0$, so the sample mean is an unbiased estimator of the
-true population mean. Although figure \ref{fig:Fig9} shows tiny fluctuation around the true mean, empirically, if we repeat this process infinite times then Matlab will also show this theoretical result.
+true population mean. Although figure \ref{fig:mle_mean_bias} shows tiny fluctuation around the true mean, empirically, if we repeat this process infinite times then Matlab will also show this theoretical result.
+
 \begin{figure}[!htb]
     \centering
     \begin{subfigure}[b]{0.45\textwidth}
@@ -327,20 +356,39 @@ true population mean. Although figure \ref{fig:Fig9} shows tiny fluctuation arou
         \caption{}
         \label{fig:sub2}
     \end{subfigure}
-    \caption{(a) On average the MLE estimated $\hat{\sigma_H^2}$ converges asymptotically to the true $\sigma_H^2$ as $n$ grows from small to large. (b) The bars show on average how much $\sigma_H^2$ got underestimated by the MLE for varying $n$.}
+    \caption{Bias of the variance estimate $\hat{\sigma}_H^2$, averaged over $N = 2000$
+samples for each sample size $n$. (a) The average lies below the true variance
+$\sigma_H^2 = 49\,cm^2$ for small $n$ and approaches it as $n$ grows. (b) The
+underestimation in percent, close to the theoretical value $100/n$.}
     \label{fig:Fig10}
 \end{figure}
+
 On the contrary, if we look at figure \ref{fig:Fig10}(a) then we see on average the sample variance is lower than the true population variance for small size sample. On average, the MLE estimated variance captures the true population variance by a factor of $\frac{n-1}{n}$ and mathematically we can write,
 
 \begin{equation}
     E[\hat{\sigH^2}] = \frac{n-1}{n} \sigH^2 
 \end{equation}
 
-But as we increase the number of sample members in the sample set then on average the sample variance gets closer and closer to the true population variance. Theoretically, if $n$ goes towards infinity then on average the MLE estimated variance becomes the true variance. From the above discussion, we see theoretically for any size $n$, the $\hat{\muH}$ is always equal to $\muH$ but on average $\sigH^2$ gets underestimated by a factor of $\frac{1}{n}$. 
+But as we increase the number of sample members in the sample set then on average the sample variance gets closer and closer to the true population variance. Theoretically, if $n$ goes towards infinity then on average the MLE estimated variance becomes the true variance. From the above discussion, we see that for any size $n$, $\hat{\mu}_H$ equals $\mu_H$
+on average, whereas $\hat{\sigma}_H^2$ underestimates $\sigma_H^2$ on average by a
+fraction $\frac{1}{n}$ of its value.
+
+\textbf{Summary:} In practice, the population parameters $\mu_H$ and $\sigma_H^2$ are
+unknown, and we estimate them from a sample. MLE chooses the parameter values under
+which the observed sample is most plausible. For a Gaussian distribution, these are
+the sample mean $\hat{\mu}_H$ and the sample variance $\hat{\sigma}_H^2$. Both
+converge to the true values as the sample size $n$ grows. For a finite sample,
+however, they behave differently. The sample mean is unbiased, i.e., it equals
+$\mu_H$ on average, whereas the sample variance is on average too small by a factor
+of $\frac{n-1}{n}$. This bias matters for small samples and vanishes as
+$n \to \infty$. In the next section, we prove that the mean is the best guess, and
+show how the squared error loss function follows from MLE.
+
 
 \section{Error Measurement}
 \label{sec1.3}
-Section \ref{sec1.1} intuitively established the fact that the $\muH$ is the best guess under the marginal distribution, and $\muHW$ is the best guess under the conditional distribution. We now prove this claim mathematically. Suppose you don't yet know how to guess the best height, and have guessed the height $\tilde{h}$ for that random adult. As a result there will be some error between his true height and the guessed height $\tilde{h}$. This error will obviously be greater than the error between his true height and the best guessing height. Although you don't know his true height, you know the distribution of $H$. Therefore, you can quantify the potential error using the squared error function $(H-\tilde{h})^2$, for a fixed guess $\tilde{h}$. Since $H$ is a random variable, the quantity $(H-\tilde{h})^2$  is a random variable as well—whereas for a specific realized height $h$, $(h - \tilde{h})^2$ is a single number. Taking the expectation of $(H-\tilde{h})^2$ with respect to $H$ tells us on average how good our guess $\tilde{h}$ is. This average squared error is called the mean square error (MSE),
+
+Section \ref{sec1.1} intuitively established the fact that the $\muH$ is the best guess under the marginal distribution, and $\muHW$ is the best guess under the conditional distribution. We now prove this claim mathematically. Suppose you don't yet know how to guess the best height, and have guessed the height $\tilde{h}$ for that random adult. As a result there will be some error between his true height and the guessed height $\tilde{h}$. On average, this error will obviously be greater than the error between his true height and the best guessing height. Although you don't know his true height, you know the distribution of $H$. Therefore, you can quantify the potential error using the squared error function $(H-\tilde{h})^2$, for a fixed guess $\tilde{h}$. Since $H$ is a random variable, the quantity $(H-\tilde{h})^2$  is a random variable as well—whereas for a specific realized height $h$, $(h - \tilde{h})^2$ is a single number. Taking the expectation of $(H-\tilde{h})^2$ with respect to $H$ tells us on average how good our guess $\tilde{h}$ is. This average squared error is called the mean square error (MSE),
 \begin{equation}
 \begin{split}
     &E[(H-\tilde{h})^2] = \int_{-\infty}^{+\infty} (h-\tilde{h})^2 f_H(h)dh\\
@@ -351,7 +399,30 @@ Section \ref{sec1.1} intuitively established the fact that the $\muH$ is the bes
 \end{split}
 \label{eqn:MSE}
 \end{equation}
-Since the first term of the right hand side does not depend on $\tilde{h}$, the minimum possible value for MSE is $Var(H)$ if $\tilde{h} = E[H]$. Hence, we conclude that the best guessing height is the mean height $\muH$ or $E[H]$ of $\mathcal{N}(\muH, \sigH^2)$ and this result holds for any distribution of $H$. The minimum value $Var(H)$ is the irreducible portion of the error. However, if we have a sample dataset $\mathcal{D}$ of $n$ i.i.d samples only, then MSE for the dataset $\mathcal{D}$ can be written as $\frac{1}{n} \sum_{i=1}^n (h_i - \tilde{h})^2$ which converges to population MSE $E[(H-\tilde{h})^2]$ as $n \to \infty$ according to law of large numbers. In ML terminology, this MSE is called a loss function and we will denote it as $\mathcal{L}$. To find the best guessing height we need to minimize the loss function. The sum of square error part $\sum_{i=1}^n (h_i - \tilde{h})^2$ also appears in the first term of equation \ref{eqn:LogMLE}, when we maximized the log-likelihood function with respect to $\muH$. Because maximizing a Gaussian log-likelihood is equivalent to minimizing the negative squared exponent, finding the maximum likelihood estimate of the mean aligns directly with minimizing the average squared error loss function. Therefore, sum of square error function arises naturally from MLE, if we assume the noise follows Gaussian distribution.
+Since the first term of the right hand side does not depend on $\tilde{h}$, the minimum possible value for MSE is $Var(H)$ if $\tilde{h} = E[H]$. Hence, we conclude that the best guessing height is the mean height $\muH$ or $E[H]$ of $\mathcal{N}(\muH, \sigH^2)$ and this result holds for any distribution of $H$. The minimum value $Var(H)$ is the irreducible portion of the error. However, if we have a sample dataset $\mathcal{D}$ of $n$ i.i.d samples only instead of the population distribution of $H$, then MSE for the dataset $\mathcal{D}$ can be written as $\frac{1}{n} \sum_{i=1}^n (h_i - \tilde{h})^2$ which converges to population MSE $E[(H-\tilde{h})^2]$ as $n \to \infty$ according to law of large numbers. In ML terminology, this MSE is called a loss function and we will denote it as $\mathcal{L}$. To find the best guessing height from the dataset $\mathcal{D}$, we minimize the loss function
+\begin{equation}
+    \mathcal{L}(\tilde{h}) = \frac{1}{n} \sum_{i=1}^n (h_i - \tilde{h})^2
+    \label{eqn:sample_loss}
+\end{equation}
+with respect to $\tilde{h}$. The same sum of squared errors appears in the log-likelihood
+function in equation \ref{eqn:LogMLE}, with $\muH$ in place of $\tilde{h}$. Only the first
+term of that equation depends on $\muH$, so for any fixed $\sigH^2 > 0$,
+\begin{equation}
+    \arg\max_{\muH} \ln p(\mathcal{D}|\muH, \sigH^2)
+    = \arg\max_{\muH} \left[ -\frac{1}{2\sigH^2} \sum_{i=1}^n (h_i - \muH)^2 \right]
+    = \arg\min_{\muH} \frac{1}{n} \sum_{i=1}^n (h_i - \muH)^2.
+    \label{eqn:MLE_equals_LS}
+\end{equation}
+The last step holds because maximizing a negative quantity is the same as minimizing its
+positive counterpart, and because the positive constants $\frac{1}{2\sigH^2}$ and
+$\frac{1}{n}$ do not change where the optimum lies. Hence, maximizing the log-likelihood
+and minimizing the loss give the same answer, the sample mean
+$\hat{\muH} = \frac{1}{n}\sum_{i=1}^n h_i$ from equation \ref{eqn:MLE_sample_mean}. In
+other words, if we assume that the heights follow a Gaussian distribution, the squared
+error loss arises naturally from MLE.
+
+
+%To find the best guessing height we need to minimize the loss function. The sum of square error part $\sum_{i=1}^n (h_i - \tilde{h})^2$ also appears in the first term of equation \ref{eqn:LogMLE}, when we maximized the log-likelihood function with respect to $\muH$. Because maximizing a Gaussian log-likelihood is equivalent to minimizing the negative squared exponent, finding the maximum likelihood estimate of the mean aligns directly with minimizing the average squared error loss function. Therefore, sum of square error function arises naturally from MLE, if we assume the noise follows Gaussian distribution.
 
 Let $g(W)$ be any function of $W$. We want to guess height based on this function, i.e., we will plug in the known weight value in this function and the function will produce our guessed height. Now to get the best height, according to the above discussion, we need to minimize $E([H-g(W)]^2)$. Using Adam's law we can write,
 
@@ -371,3 +442,20 @@ The conditional analogue of equation \ref{eqn:MSE} is inside the brackets in equ
 \end{equation}
 
 It shows that to minimize the MSE we need to know the joint distribution $f_{H,W}(h,w)$ of $H$ and $W$, which in practice is rarely known or hard to compute from limited data. As noted earlier in equation \ref{eqn:best_guess}, we can now formally see why the conditional expectation $g(W) = E[H \mid W]$ is the optimal prediction function of $W$ for $H$ under MSE. For every possible weight $w$, setting $g(w) = E[H \mid W = w]$ minimizes the conditional squared error down to the irreducible variance $Var(H \mid W = w)$, so taking the expectation over $W$ minimizes the overall MSE. However, due to the difficulty of knowing true joint distribution $f_{H,W}(h,w)$, in practice we approximate this function from sample data instead.
+
+In summary, the best guess under the MSE is always a mean: $E[H]$ when we know nothing
+else about the adult, and $E[H|W=w]$ when we know his weight. The error that remains,
+$Var(H)$ or $Var(H|W=w)$, is irreducible for the information we have. This is the
+setting of \textbf{supervised learning} in ML. The weight $W$ is the \textbf{input} (or
+feature), the height $H$ is the \textbf{output} (or target), and $g(W)$ is the
+\textbf{model} that predicts the output from the input. Since the true joint distribution
+is unknown, we choose a family of functions $g(w; \boldsymbol{\theta})$ with parameters
+$\boldsymbol{\theta}$, and \textbf{train} the model by minimizing the average loss over
+the $n$ observed pairs $(w_i, h_i)$,
+\begin{equation}
+    \mathcal{L}(\boldsymbol{\theta}) = \frac{1}{n} \sum_{i=1}^n
+    \big(h_i - g(w_i; \boldsymbol{\theta})\big)^2.
+    \label{eqn:training_loss}
+\end{equation}
+When $g$ is linear in $\boldsymbol{\theta}$, this is \textbf{linear regression}, which we
+develop in the next section.
