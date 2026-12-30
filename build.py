@@ -12,7 +12,7 @@ from pathlib import Path
 # ---- Settings -------------------------------------------------------------
 CHAPTER_FILE = "latex/Chapter1.tex"
 CHAPTER_NUMBER = 1
-LAST_SECTION = "Error Measurement"   # last section shown; None = whole chapter
+LAST_SECTION = None   # e.g. "Error Measurement" to stop there; None = whole chapter
 AUTHOR = "Murshedul Arifeen"
 BOOK_TITLE = "Visualizing Machine Learning with Probability and Linear Algebra"
 BIBLIOGRAPHY = "latex/bibliography.bib"
@@ -88,7 +88,8 @@ def image(path):
     else:
         dest = OUT / "figures" / (name + src.suffix.lower())
         shutil.copy(src, dest)
-    return '<img src="figures/%s" alt="" loading="lazy">' % dest.name
+    return ('<a href="figures/%s" title="Open full size"><img src="figures/%s" alt="" '
+            'loading="lazy"></a>' % (dest.name, dest.name))
 
 
 def slug(label):
@@ -120,6 +121,22 @@ def number_everything(tex):
         equations.append(anchor)
         return "\\[EQID%dX %s \\tag{%s}\\]" % (len(equations) - 1, body.strip(), num)
 
+    def subequations(block):
+        """One number shared by the lines of an align block: 1.2a, 1.2b, ..."""
+        count["eq"] += 1
+        base = "%d.%d" % (CHAPTER_NUMBER, count["eq"])
+        body = re.search(r"\\begin\{align\}(.*)\\end\{align\}", block, re.S)[1]
+        anchor, lines = "eqn-%d" % len(equations), []
+        for i, line in enumerate(re.split(r"\\\\\s*\n", body)):
+            num = base + "abcdefgh"[i]
+            for label in re.findall(r"\\label\{([^}]*)\}", line):
+                note(label, num, anchor)
+            line = re.sub(r"\\label\{[^}]*\}", "", line).strip()
+            lines.append("%s \\tag{%s}" % (line, num))
+        equations.append(anchor)
+        return "\\[EQID%dX \\begin{align}%s\\end{align}\\]" % (
+            len(equations) - 1, " \\\\ ".join(lines))
+
     def figure(m):
         body = m[0]
         count["fig"] += 1
@@ -127,8 +144,18 @@ def number_everything(tex):
         subs = re.findall(r"\\begin\{subfigure\}.*?\\end\{subfigure\}", body, re.S)
         outer = re.sub(r"\\begin\{subfigure\}.*?\\end\{subfigure\}", "", body, flags=re.S)
         def caption(s):
-            k = s.find("\\caption{")
-            return braces(s, k + 8)[0].strip() if k >= 0 else ""
+            m = re.search(r"\\caption\s*", s)
+            if not m:
+                return ""
+            k = m.end()
+            if s[k] == "[":                     # skip the optional short caption
+                depth = 0
+                while True:
+                    depth += {"[": 1, "]": -1}.get(s[k], 0)
+                    k += 1
+                    if depth == 0:
+                        break
+            return braces(s, s.index("{", k))[0].strip()
         def img(s):
             return re.search(r"\\includegraphics(?:\[[^]]*\])?\{([^}]*)\}", s)[1]
         label = re.search(r"\\label\{([^}]*)\}", outer)
@@ -140,7 +167,10 @@ def number_everything(tex):
         if label:
             note(label[1], num, anchor)
         panels = [(img(s), caption(s)) for s in subs] or [(img(outer), None)]
-        figures.append((num, anchor, panels, caption(outer)))
+        wide = not subs and re.search(r"width=(?:0\.[89]\d*)?\\(?:line|text)width", outer)
+        figures.append((num, anchor, panels, caption(outer), " wide" if wide else ""))
+        if not figures[-1][3]:
+            warnings.append("Figure %s has no caption" % num)
         return "\n\nFIGURE%dX\n\n" % (len(figures) - 1)
 
     def table(m):
@@ -158,14 +188,15 @@ def number_everything(tex):
             count["sub"] = count["ssub"] = 0
         elif kind == "sub":
             count["ssub"] = 0
-        num = ".".join(str(n) for n in (CHAPTER_NUMBER, count["sec"], count["sub"],
-                                        count["ssub"]) if n)
+        # The book class leaves subsubsections unnumbered
+        num = ".".join(str(n) for n in (CHAPTER_NUMBER, count["sec"], count["sub"]) if n)
         if m[2]:
             note(m[2], num, m[2])
         return m[0]
 
     pattern = re.compile(
-        r"(?P<eq>\\begin\{(equation)\}(.*?)\\end\{equation\})"
+        r"(?P<subeq>\\begin\{subequations\}.*?\\end\{subequations\})"
+        r"|(?P<eq>\\begin\{(equation)\}(.*?)\\end\{equation\})"
         r"|(?P<fig>\\begin\{figure\}.*?\\end\{figure\}"
         r"|\\begin\{center\}\s*\\captionsetup\{type=figure\}.*?\\end\{center\})"
         r"|(?P<tab>\\begin\{table\}.*?\\end\{table\})"
@@ -173,7 +204,9 @@ def number_everything(tex):
     out, pos = [], 0
     for m in pattern.finditer(tex):
         out.append(tex[pos:m.start()])
-        if m["eq"]:
+        if m["subeq"]:
+            out.append(subequations(m[0]))
+        elif m["eq"]:
             out.append(equation(re.match(r"(\\begin\{equation\})(.*)\\end\{equation\}",
                                          m["eq"], re.S)))
         elif m["fig"]:
@@ -185,7 +218,7 @@ def number_everything(tex):
             lab = re.match(r"\s*\\label\{([^}]*)\}", tex[end:])
             kind = re.match(r"\\((?:sub)*)section", m[0])[1]
             section({0: m[0], 1: kind, 2: lab and lab[1]})
-            out.append(m[0])
+            out.append(m[0].replace("subsubsection{", "subsubsection*{"))
         pos = m.end()
     out.append(tex[pos:])
     return "".join(out), labels, figures, equations
@@ -252,7 +285,7 @@ def main():
 
     tex, labels, figures, equations = number_everything(tex)
     tex = references(tex, labels)
-    figures = [(n, a, p, references(c, labels)) for n, a, p, c in figures]
+    figures = [(n, a, p, references(c, labels), w) for n, a, p, c, w in figures]
 
     args = ["--section-divs", "--number-sections",
             "--number-offset=%d" % (CHAPTER_NUMBER - 1)]
@@ -273,16 +306,16 @@ def main():
     body = re.sub(r'<span class="math display">\\\[EQID(\d+)X ', eq, body)
 
     def fig(m):
-        num, anchor, panels, cap = figures[int(m[1])]
+        num, anchor, panels, cap, wide = figures[int(m[1])]
         inner = "".join(
             '<div class="panel">%s%s</div>' % (
                 image(p), "" if c is None else "<p>(%s) %s</p>" % (
                     "abcdefgh"[i], re.sub(r"</?p>", "", pandoc(c)).strip() if c else ""))
             for i, (p, c) in enumerate(panels))
         cap = re.sub(r"</?p>", "", pandoc(cap)).strip()
-        return ('<figure id="%s" class="panels-%d"><div class="panels">%s</div>'
+        return ('<figure id="%s" class="panels-%d%s"><div class="panels">%s</div>'
                 "<figcaption><strong>Figure %s.</strong> %s</figcaption></figure>"
-                % (anchor, len(panels), inner, num, cap))
+                % (anchor, len(panels), wide, inner, num, cap))
     body = re.sub(r"<p>FIGURE(\d+)X</p>", fig, body)
 
     toc = []

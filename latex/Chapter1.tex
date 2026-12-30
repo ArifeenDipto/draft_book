@@ -1,7 +1,15 @@
 \chapter{Regression}
 
-In this chapter we intuitively explain linear regression, a method for predicting a real valued output given a vector of real valued inputs. We first develop several key concepts from probability theory, for instance, conditional expectation, maximum likelihood estimation using an illustrative example of height and weight characteristics of adult males. Developing our intuition based on these foundational concepts, we then discuss the working mechanism of linear regression models.
-
+In this chapter we explain linear regression, a method for predicting a real-valued output
+from a vector of real-valued inputs. We first develop the key concepts from probability
+theory, namely conditional expectation, maximum likelihood estimation and the mean squared
+error, using the heights and weights of adult males as an illustrative example. Building on
+these concepts, we show how least squares arises from maximum likelihood estimation, and
+apply it to predict lean body mass from height and weight. We then write the model in
+matrix form and use the geometry of its column space to analyze a second example, sound
+pressure as a function of distance. Finally, we explain why a model with too many
+parameters overfits the data, and how this leads to the bias--variance trade-off.
+\\
 \textbf{Learning Outcomes}
 
 After reading this chapter, you will be able to:
@@ -207,7 +215,7 @@ $\rho = 0.45$. They all have the same width.}
 \end{figure}
 
 Notice that for given $w$, we integrate over $h$ alone, hence $E(H|W=w)$ is a function of $w$ only. 
-If this quantity exists for every possible $W=w$ then we can write $E(H|W)$, which is also a random variable. After knowing a specific weight $w$, $E(H|W)$ crystallizes into $E(H|W=w)$. However, equation \ref{eqn:best_guess} needs an evaluation of $f_{\scriptscriptstyle H|w}(h|w) = \frac{f_{H,W}(h,w)}{f_W(w)}$ to compute the best guess, which in practice not feasible because of the unknown joint distribution. Later in this book, we will see this conditional expectation as the optimal prediction function of a regression model.
+If this quantity exists for every possible $W=w$ then we can write $E(H|W)$, which is also a random variable. After knowing a specific weight $w$, $E(H|W)$ crystallizes into $E(H|W=w)$. However, equation \ref{eqn:best_guess} needs an evaluation of $f_{\scriptscriptstyle H|w}(h|w) = \frac{f_{H,W}(h,w)}{f_W(w)}$ to compute the best guess, which in practice not feasible because of the unknown joint distribution \cite[p.~153]{rice2007mathematical}. Later in this book, we will see this conditional expectation as the optimal prediction function of a regression model.
 
 \textbf{Summary:} Without any other information, our best guess of an adult's
 height is the mean $\muH$ of the marginal distribution. Once we know his weight
@@ -389,6 +397,7 @@ show how the squared error loss function follows from MLE.
 \label{sec1.3}
 
 Section \ref{sec1.1} intuitively established the fact that the $\muH$ is the best guess under the marginal distribution, and $\muHW$ is the best guess under the conditional distribution. We now prove this claim mathematically. Suppose you don't yet know how to guess the best height, and have guessed the height $\tilde{h}$ for that random adult. As a result there will be some error between his true height and the guessed height $\tilde{h}$. On average, this error will obviously be greater than the error between his true height and the best guessing height. Although you don't know his true height, you know the distribution of $H$. Therefore, you can quantify the potential error using the squared error function $(H-\tilde{h})^2$, for a fixed guess $\tilde{h}$. Since $H$ is a random variable, the quantity $(H-\tilde{h})^2$  is a random variable as well—whereas for a specific realized height $h$, $(h - \tilde{h})^2$ is a single number. Taking the expectation of $(H-\tilde{h})^2$ with respect to $H$ tells us on average how good our guess $\tilde{h}$ is. This average squared error is called the mean square error (MSE),
+
 \begin{equation}
 \begin{split}
     &E[(H-\tilde{h})^2] = \int_{-\infty}^{+\infty} (h-\tilde{h})^2 f_H(h)dh\\
@@ -399,32 +408,38 @@ Section \ref{sec1.1} intuitively established the fact that the $\muH$ is the bes
 \end{split}
 \label{eqn:MSE}
 \end{equation}
-Since the first term of the right hand side does not depend on $\tilde{h}$, the minimum possible value for MSE is $Var(H)$ if $\tilde{h} = E[H]$. Hence, we conclude that the best guessing height is the mean height $\muH$ or $E[H]$ of $\mathcal{N}(\muH, \sigH^2)$ and this result holds for any distribution of $H$. The minimum value $Var(H)$ is the irreducible portion of the error. However, if we have a sample dataset $\mathcal{D}$ of $n$ i.i.d samples only instead of the population distribution of $H$, then MSE for the dataset $\mathcal{D}$ can be written as $\frac{1}{n} \sum_{i=1}^n (h_i - \tilde{h})^2$ which converges to population MSE $E[(H-\tilde{h})^2]$ as $n \to \infty$ according to law of large numbers. In ML terminology, this MSE is called a loss function and we will denote it as $\mathcal{L}$. To find the best guessing height from the dataset $\mathcal{D}$, we minimize the loss function
+
+Since the first term of the right hand side does not depend on $\tilde{h}$, the minimum possible value for MSE is $Var(H)$ if $\tilde{h} = E[H]$. Hence, we conclude that the best guessing height is the mean height $\muH$ or $E[H]$ of $\mathcal{N}(\muH, \sigH^2)$ and this result holds for any distribution of $H$. The minimum value $Var(H)$ is the irreducible portion of the error. However, if we have a sample dataset $\mathcal{D}$ of $n$ i.i.d samples only instead of the population distribution of $H$, then MSE for the dataset $\mathcal{D}$ can be written as $\frac{1}{n} \sum_{i=1}^n (h_i - \tilde{h})^2$ which converges to population MSE $E[(H-\tilde{h})^2]$ as $n \to \infty$ according to law of large numbers \cite[p.~467]{blitzstein2019introduction}. In ML terminology, this MSE is called a loss function and we will denote it as $\mathcal{L}$. To find the best guessing height from the dataset $\mathcal{D}$, we minimize the loss function
+
 \begin{equation}
     \mathcal{L}(\tilde{h}) = \frac{1}{n} \sum_{i=1}^n (h_i - \tilde{h})^2
     \label{eqn:sample_loss}
 \end{equation}
+
 with respect to $\tilde{h}$. The same sum of squared errors appears in the log-likelihood
 function in equation \ref{eqn:LogMLE}, with $\muH$ in place of $\tilde{h}$. Only the first
 term of that equation depends on $\muH$, so for any fixed $\sigH^2 > 0$,
+
 \begin{equation}
     \arg\max_{\muH} \ln p(\mathcal{D}|\muH, \sigH^2)
     = \arg\max_{\muH} \left[ -\frac{1}{2\sigH^2} \sum_{i=1}^n (h_i - \muH)^2 \right]
     = \arg\min_{\muH} \frac{1}{n} \sum_{i=1}^n (h_i - \muH)^2.
     \label{eqn:MLE_equals_LS}
 \end{equation}
+
 The last step holds because maximizing a negative quantity is the same as minimizing its
 positive counterpart, and because the positive constants $\frac{1}{2\sigH^2}$ and
 $\frac{1}{n}$ do not change where the optimum lies. Hence, maximizing the log-likelihood
 and minimizing the loss give the same answer, the sample mean
 $\hat{\muH} = \frac{1}{n}\sum_{i=1}^n h_i$ from equation \ref{eqn:MLE_sample_mean}. In
 other words, if we assume that the heights follow a Gaussian distribution, the squared
-error loss arises naturally from MLE.
+error loss arises naturally from MLE. Choosing the value that minimizes the sum of squared errors is known as the method of least squares. The sample mean is therefore the least squares estimate of the
+height, and it is also the maximum likelihood estimate under the Gaussian assumption.
 
 
 %To find the best guessing height we need to minimize the loss function. The sum of square error part $\sum_{i=1}^n (h_i - \tilde{h})^2$ also appears in the first term of equation \ref{eqn:LogMLE}, when we maximized the log-likelihood function with respect to $\muH$. Because maximizing a Gaussian log-likelihood is equivalent to minimizing the negative squared exponent, finding the maximum likelihood estimate of the mean aligns directly with minimizing the average squared error loss function. Therefore, sum of square error function arises naturally from MLE, if we assume the noise follows Gaussian distribution.
 
-Let $g(W)$ be any function of $W$. We want to guess height based on this function, i.e., we will plug in the known weight value in this function and the function will produce our guessed height. Now to get the best height, according to the above discussion, we need to minimize $E([H-g(W)]^2)$. Using Adam's law we can write,
+Let $g(W)$ be any function of $W$. We want to guess height based on this function, i.e., we will plug in the known weight value in this function and the function will produce our guessed height. Now to get the best height, according to the above discussion, we need to minimize $E([H-g(W)]^2)$. Using Adam's law we can write \cite[p.~427]{blitzstein2019introduction},
 
 \begin{equation}
 \begin{split}
@@ -446,16 +461,2410 @@ It shows that to minimize the MSE we need to know the joint distribution $f_{H,W
 In summary, the best guess under the MSE is always a mean: $E[H]$ when we know nothing
 else about the adult, and $E[H|W=w]$ when we know his weight. The error that remains,
 $Var(H)$ or $Var(H|W=w)$, is irreducible for the information we have. This is the
-setting of \textbf{supervised learning} in ML. The weight $W$ is the \textbf{input} (or
-feature), the height $H$ is the \textbf{output} (or target), and $g(W)$ is the
-\textbf{model} that predicts the output from the input. Since the true joint distribution
-is unknown, we choose a family of functions $g(w; \boldsymbol{\theta})$ with parameters
-$\boldsymbol{\theta}$, and \textbf{train} the model by minimizing the average loss over
+setting of supervised learning in ML. The weight $W$ is the input (or
+feature), the height $H$ is the output (or target), and $g(W)$ is the
+model that predicts the output from the input. Since the true joint distribution
+is unknown, we choose a family of functions $g(w; \boldsymbol{\alpha})$ with parameters
+$\boldsymbol{\alpha}$, and train the model by minimizing the average loss over
 the $n$ observed pairs $(w_i, h_i)$,
 \begin{equation}
-    \mathcal{L}(\boldsymbol{\theta}) = \frac{1}{n} \sum_{i=1}^n
-    \big(h_i - g(w_i; \boldsymbol{\theta})\big)^2.
+    \mathcal{L}(\boldsymbol{\alpha}) = \frac{1}{n} \sum_{i=1}^n
+    \big(h_i - g(w_i; \boldsymbol{\alpha})\big)^2.
     \label{eqn:training_loss}
 \end{equation}
-When $g$ is linear in $\boldsymbol{\theta}$, this is \textbf{linear regression}, which we
+When $g$ is linear in $\boldsymbol{\alpha}$, this is linear regression, which we
 develop in the next section.
+
+
+
+\section{Lean Body Mass Prediction}
+When the target variable we wish to predict takes continuous numerical values rather than discrete categories, the supervised learning task is known as regression \cite[p.~3]{bishop2006pattern}. In this setting, we observe one or more input variables (or predictors), and our goal is to learn a functional relationship that predicts the continuous target or response variable as accurately as possible despite measurement noise. In this section we apply the concepts introduced above to the problem of predicting Lean Body Mass (LBM) from height and weight. Boer showed that, for men, LBM can be expressed using the following equation,
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/LBM_JointDensity.pdf}
+        \caption{}
+        \label{fig:sub1}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Figures/LBMvsH_noisy.pdf}
+        \caption{}
+        \label{fig:sub2}
+    \end{subfigure}
+    \caption{(a) Joint density of noisy LBM and Height, the plane slicing the joint density at a specific height shows the conditional density of LBM (b) Scatter plot of LBM vs Height for the first $50$ of the $n = 500$ samples, with and
+without noise}
+    \label{fig:Fig11}
+\end{figure}
+
+\begin{equation}
+    LBM = 0.407 \times W + 0.267 \times H - 19.2
+\end{equation}
+
+In ML, the underlying function that generates the dataset is unknown. For the sake of illustration, here we generate a sample dataset from Boer's equation, while assuming that this function is unknown to us. Our goal is then to approximate a function that best fits the generated data, which is equivalent to estimating the coefficients of Boer's equation. We begin with a simpler case of predicting an intermediate variable say $Y$ from height random variable $H$ alone by randomly sampling $n$ values of $H$ from $\mathcal{N}(175.80\,cm, 49\,cm^2)$, and compute the corresponding $Y$ values by first applying the linear transformation $0.267 \times H -19.2$, then adding independent gaussian noise $\epsilon \sim \mathcal{N}(0, \sigma_{\epsilon}^2)$ with mean $0$ and variance $\sigma_{\epsilon}^2$ to each realization $y$ of $Y$. Thus our sample dataset $\mathcal{D}=\{(y_i, h_i)\}_{i=1}^n$ is generated following,
+
+\begin{equation}
+    Y = 0.267 \times H -19.2 + \epsilon
+\end{equation}
+
+We see the intermediate response variable $Y$ is a linear function of $H$ and $\epsilon$ adds independent random noise. Figure \ref{fig:Fig11}(a) shows the joint distribution of noisy $Y$ and $H$, which is a bivariate normal distribution. If we assume a digital device is used to measure $Y$ for the individuals then $\epsilon$ models the measurement limitation of the device. Without noise $Y$ would be a deterministic function of $H$ with no uncertainty involved in predicting $Y$ from $H$. However, adding noise with mean $0$ perturbs each realization $y$ without shifting the center of mass of the distribution,
+
+\begin{equation}
+\begin{split}
+        E[Y] &= E[0.267 \times H -19.2 + \epsilon]\\
+        &=0.267E[H] -19.2 + E[\epsilon]\\
+        &=0.267E[H] -19.2
+\end{split}
+\end{equation}
+
+Therefore, the center of mass of the noisy $Y$ coincides with the noise free deterministic case. Zooming at a single noisy realization $y$, we can see the peak of $\epsilon$ is over $y$ instead of 0 since $E[y+\epsilon] = E[y]$. On the contrary, the variance of $Y$ increases due to the additional $\sigma_{\epsilon}^2$ term,
+
+\begin{equation}
+\begin{split}
+        Var[Y] &= Var[0.267 \times H -19.2 + \epsilon]\\
+        &=(0.267)^2 \times \sigma_H^2 + \sigma_{\epsilon}^2\\
+\end{split}
+\end{equation}
+
+Since $\sigma_{\epsilon}^2>0$, the variance of $Y$ increases compared to the noise free case, i.e., the data points that would have been on the deterministic line now scattered above and below the line. Figure \ref{fig:Fig11}(b) shows few noisy realizations $y$. Since $Y$ and $H$ are jointly Gaussian, if we condition $Y$ on $H$, then from Section \ref{sec1.3} the optimal predictor of $Y$ is given by $g(H)=E(Y|H)$. We also know that computing $E(Y|H)$ requires the knowledge of joint distribution of $Y$ and $H$, which is hard to achieve from a limited sample dataset. However, due to the joint Gaussian nature of their distribution, the optimal predictor from Section \ref{sec1.3} and equation \ref{eqn:cond_mean_h} tells us that the response variable $Y$ will be a linear function of $H$. In general this will not hold for distributions other than Gaussian. Therefore, instead of searching the entire space of all functions, our goal is to find the optimal function among the class of linear functions of the form $\tilde{Y} = g(H, a, b) = aH +b$. $\tilde{Y}$ approximates $Y$ for the values of $H$ from the dataset $\mathcal{D}$. Without noise, once we know $a$ and $b$, a given $h$ determines $y$ as a point, whereas for noisy data, $Y$ given $H$ follows a gaussian distribution with mean $\tilde{y} = g(h, a, b)$. Hence, the conditional distribution of $Y$ given $H=h$, $a$ and $b$,
+
+\begin{equation}
+    p(y|h, a, b) = \mathcal{N}(y|g(h, a, b), \sigma_{\epsilon}^2)
+\end{equation}
+
+The variance of this conditional distribution is simply $\sigma_{\epsilon}^2$ because $Var[Y|H=h] = Var[ah+b+\epsilon|H=h] = 0 + \sigma_{\epsilon}^2$. In other words, conditioning on $H$ removes the uncertainty associated with $Y$ that came from not knowing $H$. Once we knew $H$ then only uncertainty left is from $\epsilon$. Similar to the approximation of $\mathcal{N}(\muH, \sigH^2)$ by estimating the parameters $\muH$ and $\sigH^2$ from a sample by MLE, here we estimate $a$ and $b$ by MLE from $\mathcal{D}$, so that $g(H, a, b)$ best approximates $Y = 0.267 \times H -19.2$. Following equation \ref{eqn:joint_likelihood} we can write the joint likelihood of $\mathcal{D}$,
+
+\begin{equation}
+    p(Y|H, a, b, \sigma_{\epsilon}^2) = \prod_{i=1}^n \mathcal{N}(y_i|g(h_i, a, b), \sigma_{\epsilon}^2)
+\end{equation}
+
+We know maximizing this likelihood function is equivalent to minimizing the negative log likelihood which gives rise to the sum of squared error function. Since our sample dataset $\mathcal{D}$ only contains $n$ samples, therefore taking the average gives us MSE,
+
+\begin{equation}
+    \mathcal{L} = \frac{1}{n}\sum_{i=1}^n (y_i - \tilde{y_i})^2
+\end{equation}
+
+where $\tilde{y_i}$ denotes the estimated value of $y_i$ from the function $g(H, a, b)$ for a given $h$ and its parameters. The value of $a$ and $b$ that minimizes the mean squared error for the sample dataset $\mathcal{D}$ can be calculated by differentiating it with respect to $a$ and $b$ and setting to $0$,
+
+\begin{equation}
+    \mathcal{L} = \frac{1}{n}\sum_{i=1}^n (y_i - ah_i-b)^2
+\end{equation}
+
+Differentiating with respect to $a$ and $b$ and setting the derivatives to $0$, we get,
+
+\begin{equation}
+    \begin{split}
+        &\frac{\partial \mathcal{L}}{\partial a} = -\frac{2}{n}\sum_{i=1}^n h_i(y_i - ah_i -b) = 0 \\
+        &\frac{\partial \mathcal{L}}{\partial b} = -\frac{2}{n}\sum_{i=1}^n (y_i - ah_i -b) = 0 
+    \end{split}
+\end{equation}
+
+After some manipulation,
+
+\begin{equation}
+\begin{split}
+    &\sum_{i=1}^n h_iy_i = a \sum_{i=1}^n h_i^2 + b\sum_{i=1}^n h_i \\
+    &\frac{1}{n}\sum_{i=1}^ny_i = \frac{a}{n}\sum_{i=1}^nh_i + b
+\end{split}
+\end{equation}
+
+We see the terms $\frac{1}{n}\sum_{i=1}^n y_i$ and $\frac{1}{n}\sum_{i=1}^n h_i$ are the sample means of $Y$ and $H$, therefore, 
+
+\begin{equation}
+    b = \hat{\mu_Y}- a\hat{\mu_H}
+\end{equation}
+
+substituting $b$ into the first equation and rearranging,
+
+\begin{equation}
+    a = \frac{\sigma_{YH}}{\sigma_H^2}
+\end{equation}
+
+If we replace these to function $g(H, a, b)$,
+
+\begin{equation}
+\begin{split}
+g(H,a,b) &= aH + \hat{\mu_Y} - a\hat{\mu_H}\\
+         &= \hat{\mu_Y} + \frac{\sigma_{YH}}{\sigma_H^2} (H - \hat{\mu_H})\\
+         &= \hat{\mu_Y} + \rho \frac{\sigma_Y}{\sigma_H}(H-\hat{\mu_H})
+\end{split}
+\end{equation}
+
+We ended up with the equation equivalent to our previous analytical form but in terms of sample mean instead of population mean. Figure \ref{fig:LBM_fit} shows the fitted line for $n = 500$ noisy samples. The estimates
+are $\hat{a} = 0.252$ and $\hat{b} = -16.77$, compared with the true values $0.267$ and
+$-19.2$. Although $\hat{b}$ differs from the true value by more than $2$, the two lines
+differ by less than $1$ within the range of the observed heights. This is because $\hat{b}$
+is the value of the line at $h = 0$, far from the data. Another sample would give different
+estimates, since $\hat{a}$ and $\hat{b}$ depend on the random noise in $\mathcal{D}$. As
+$n$ grows, they tend to get closer to the true values.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.5\textwidth]{Figures/LBM_fitted_line.pdf}
+    \caption{Fitted line (solid) and true line $0.267h - 19.2$ (dashed) for $n = 500$
+    noisy samples.}
+    \label{fig:LBM_fit}
+\end{figure}
+
+
+Now if we consider the full form of Boer's equation by including Weights then the MSE,
+
+\begin{equation}
+    \mathcal{L} = \frac{1}{n} \sum_{i=1}^n(y_i - ah_i - cw_i - b)^2
+\end{equation}
+
+After some calculation we get the following three equations for the coefficients $a\,,b\,,\text{and}\, c$,
+%Now, instead of two differential equation, we will have three as follows:
+
+% \begin{equation}
+% \begin{split}
+% \frac{\partial E}{\partial a} &= -\frac{2}{n}\sum_{i=1}^{n} h_i(y_i - ah_i - cw_i - b) = 0 \\
+% \frac{\partial E}{\partial c} &= -\frac{2}{n}\sum_{i=1}^{n} w_i(y_i - ah_i - cw_i - b) = 0 \\
+% \frac{\partial E}{\partial b} &= -\frac{2}{n}\sum_{i=1}^{n} (y_i - ah_i - cw_i - b) = 0
+% \end{split}
+% \end{equation}
+
+% From the last equation, we get, 
+
+% \begin{equation}
+%     b = \hat{\mu_Y} - a \hat{\mu_H} -c \hat{\mu_W}
+% \end{equation}
+% Substituting this to the other equations and simplifying,
+% \begin{equation}
+%     \begin{split}
+% a\sigma_H^2 + c\sigma_{HW} &= \sigma_{YH} \\
+% a\sigma_{HW} + c\sigma_W^2 &= \sigma_{YW}\\
+%     \end{split}
+% \end{equation}
+
+% \begin{equation}
+%     \begin{split}
+% a &= \frac{\sigma_{YH}\sigma_W^2 - \sigma_{YW}\sigma_{HW}}{\sigma_H^2\sigma_W^2 - \sigma_{HW}^2} \\
+% c &= \frac{\sigma_{YW}\sigma_H^2 - \sigma_{YH}\sigma_{HW}}{\sigma_H^2\sigma_W^2 - \sigma_{HW}^2} \\
+% b &= \hat\mu_Y - a\hat\mu_H - c\hat\mu_W
+%     \end{split}
+% \end{equation}
+\begin{equation}
+    a = \frac{\sigma_{YH}\sigma_W^2 - \sigma_{YW}\sigma_{HW}}{\sigma_H^2\sigma_W^2 - \sigma_{HW}^2}, \qquad
+    c = \frac{\sigma_{YW}\sigma_H^2 - \sigma_{YH}\sigma_{HW}}{\sigma_H^2\sigma_W^2 - \sigma_{HW}^2}, \qquad
+    b = \hat\mu_Y - a\hat\mu_H - c\hat\mu_W
+\end{equation}
+
+In summary, we predicted $Y$ from $H$ with a linear function $g(h, a, b) = ah + b$. Since the
+noise is Gaussian, maximizing the likelihood of $\mathcal{D}$ is equivalent to minimizing the
+MSE, so the MLE of $a$ and $b$ is also their least squares estimate. The resulting line has
+the same form as the conditional mean $E[Y|H=h]$, but with sample means, variances and
+covariance in place of the population values. The estimates therefore depend on the sample,
+and they tend to get closer to the true values as $n$ grows. Even with the true values of
+$a$ and $b$, the noise variance $\sigma_{\epsilon}^2$ remains as irreducible error.
+
+Adding the weight $W$ as a second input already made the formulas for the coefficients much
+longer. Most regression problems have more than two inputs, so writing a separate formula
+for each coefficient becomes impractical. In matrix form, a single equation gives all the
+coefficients for any number of inputs, and linear algebra helps us to analyze the model. In
+the next section, we use the matrix form for an example where the relation between the input
+and the target is nonlinear.
+
+
+\section{Least Squares and the Design Matrix}
+
+In this example, we predict sound pressure $Y$ as a function of distance $X$, i.e., measuring sound pressure at varying distance from a source in a room. We mathematically express pressure $Y$, which is a standing wave, as a function of distance $X$ below,
+
+\begin{equation}
+    Y = \frac{A}{X}cos(k X+ \phi) + \epsilon
+    \label{eqn:sound_press}
+\end{equation}
+
+where $X \sim Uniform(0.3, 8)$ is the distance random variable, $A$ is the source amplitude constant, $k = \frac{2 \pi f}{c}$ is the wavenumber and $\phi$ is the phase offset. This model shows that as sound wave propagates from the source, it's amplitude decays as a function of distance. Unlike the linear relation between LBM and Height or Weight, the pressure random variable $Y$ is a non-linear function of $X$. The noise $\epsilon \sim \mathcal{N}(0, \sigma_{\epsilon}^2)$ denotes the measurement limitation of the microphone. 
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/pressure_joint_density.pdf}
+        \caption{}
+        \label{fig:sub1}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/scatter_pressure.pdf}
+        \caption{}
+        \label{fig:sub2}
+    \end{subfigure}
+    \caption{(a) Joint density of noisy pressure Y and distance X (b) Scatter plot of Y vs X for noisy and no noise data samples}
+    \label{fig:Pressure_Distance_Joint}
+\end{figure}
+
+$Y_t$ the true pressure vector without noise ($Y = Y_t + \epsilon$) is a deterministic non-linear function of $X$, i.e., as soon as we know a realization $x$ of $X$, the corresponding realization $y_t$ of $Y_t$ is computed directly. However, the additive noise $\epsilon$ introduces uncertainty in $Y$. To generate a synthetic sample dataset for sound pressure prediction, we set the parameters $A=0.4$, $k=3.5\, rad/m$, and $\phi=0.6 \,rad$. Then we choose $n$ evenly spaced distance values in the range $[0.3, 8]\,m$, plug these values into equation \ref{eqn:sound_press}, add uncorrelated random noises $\epsilon$ with mean $\mu_{\epsilon}=0$ and constant variance $\sigma_{\epsilon}^2$, and compute corresponding pressure values. This gives us a sample dataset of the form $\mathcal{D} =(x_i, y_i)_{i=1}^n$. Unlike the joint Gaussian distribution of LBM and Height, the joint distribution of noisy pressure $Y$ and distance $X$ for $50000$ samples simulated in Matlab shown in figure \ref{fig:Pressure_Distance_Joint}(a) is certainly not Gaussian. However, $E(Y|X)$ still holds as the best predictor of $Y$ given distance $X$ regardless of their joint distribution's type where the best is measured by MSE \cite[p.~46]{bishop2006pattern} \cite[p.~18]{hastie2009elements}. What changes here is that, we no longer model the non-linear relationship using linear function of the form considered for the case of LBM, which was both linear in parameters and input variables. To capture non-linearity in this example, we consider linear combinations of fixed non-linear functions of the input variable $X$ which gives us estimated pressure $\tilde{Y}$ \cite[p.~138]{bishop2006pattern}. Thus, for different distance samples $x_i$, the corresponding pressure values can be estimated using the following model, which is linear in the parameters but non-linear in the input,
+
+\begin{equation}
+    \tilde{y}_i = g(x_i, \boldsymbol{\alpha}) = \sum_{j=0}^{m-1} \alpha_j \psi_j(x_i); \qquad i = 1,\cdots, n
+    \label{eqn:non_linear_model}
+\end{equation}
+where $\tilde{y}_i$ denotes the estimated values of $Y$ and $\psi_j(x_i)$ are non linear basis functions of $X$. $m$ denotes the number of parameters in this model and all the parameters are the components of the vector $\boldsymbol{\alpha}$. The parameter $\alpha_0$ for $\psi_0(x_i) = 1$ is known as bias parameter which allows any fixed offset in the data \cite[p.~138]{bishop2006pattern}. Unlike the previous example, here we follow vector and matrix notation to identify the optimal model coefficients $\alpha$'s or the parameter vector $\boldsymbol{\alpha}$. 
+
+For the sample dataset $\mathcal{D}$ of size $n$, and $m$ model parameters, let $\boldsymbol{\Psi}$ be the $n \times m$ matrix with $\boldsymbol{\Psi}_{ij} = \psi_{j}(x_i); i= 1,\cdots, n; j = 0,\cdots,m-1$ then the model defined in equation \ref{eqn:non_linear_model} becomes $\tilde{\textbf{Y}} = \boldsymbol{\Psi} \boldsymbol{\alpha}$. We express $\tilde{\textbf{Y}}$ in matrix vector product form,
+
+\begin{equation}
+\begin{bmatrix} \tilde{y_1} \\ \tilde{y_2} \\ \vdots \\ \tilde{y_{n}} \end{bmatrix} =  \begin{bmatrix}
+\psi_0(x_1) & \psi_1(x_1) &\dots \psi_{m-1}(x_1) \\
+\psi_0(x_2) & \psi_1(x_2) &\dots \psi_{m-1}(x_2) \\
+\vdots & \vdots & \vdots \\
+\psi_0(x_n) & \psi_1(x_n) &\dots \psi_{m-1}(x_n)
+\end{bmatrix} \times
+\begin{bmatrix} \alpha_0 \\ \alpha_1 \\ \vdots \\ \alpha_{m-1} \end{bmatrix}
+\label{eqn:model_matrix}
+\end{equation}
+
+Each prediction $\tilde{y_i}$ is the dot product of $\boldsymbol{\alpha}$ and the $i$-th row of
+$\boldsymbol{\Psi}$, i.e. $\tilde{y}_i = \boldsymbol{\alpha}^T \boldsymbol{\psi}(x_i)$. Like the previous example, our goal here is also to find an optimal parameter vector $\boldsymbol{\alpha} =\boldsymbol{\alpha}_o$ by maximizing the likelihood function of the sample dataset $\mathcal{D}$. The likelihood function is,
+
+\begin{equation}
+p(\textbf{Y}|X, \boldsymbol{\alpha}, \sigma_{\epsilon}^2) = \prod_{i=1}^n \mathcal{N}(y_i| \boldsymbol{\alpha}^T \boldsymbol{\psi}(x_i), \sigma_{\epsilon}^2)
+\end{equation}
+
+Maximizing the log of this likelihood function with respect to $\boldsymbol{\alpha}$, we minimize the loss function $\mathcal{L}$ between the measured pressure $\textbf{Y}$ and the estimated pressure $\tilde{\textbf{Y}}$,
+
+\begin{equation}
+        \mathcal{L} = ||\tilde{\textbf{Y}} - \textbf{Y}||^2 =\sum_{i=1}^n(\tilde{y_i} - y_i)^2= \sum_{i=1}^n(\boldsymbol{\alpha}^T \boldsymbol{\psi}(x_i)-y_i)^2 
+\label{eqn:loss_func}
+\end{equation}
+
+If $\boldsymbol{\Psi}$ is full column rank (discussed in the next section), minimizing this error function by differentiating it with respect to $\boldsymbol{\alpha}$ and setting to $0$ gives us optimal parameter vector $\boldsymbol{\alpha}_o$ \cite[p.~142]{bishop2006pattern},
+
+\begin{equation}
+    \boldsymbol{\alpha}_o = (\boldsymbol{\Psi}^T\boldsymbol{\Psi})^{-1}\boldsymbol{\Psi}^T\textbf{Y}
+    \label{eqn:optimal_alpha}
+\end{equation}
+
+The quantity $(\boldsymbol{\Psi}^T\boldsymbol{\Psi})^{-1}\boldsymbol{\Psi}^T$ is called Moore-Penrose Pseudo-inverse of the matrix $\boldsymbol{\Psi}$ \cite[p.~138]{strang2012linear}. Now we follow Linear Algebra to get some geometrical insight of equation \ref{eqn:optimal_alpha}. We assume the model in equation \ref{eqn:model_matrix} has two parameters $(m=2)$ with no offset term and sound pressure is measured at three positions $(n=3)$ from the source. The matrix form of the model becomes,
+
+\begin{equation}
+    \underbrace{\begin{bmatrix}
+        \tilde{y}_1 \\ \tilde{y}_2 \\ \tilde{y}_3
+    \end{bmatrix}}_{\tilde{\mathbf{Y}}_{3 \times 1}}
+    =
+    \underbrace{\begin{bmatrix}
+        \psi_1(x_1) & \psi_2(x_1) \\
+        \psi_1(x_2) & \psi_2(x_2) \\
+        \psi_1(x_3) & \psi_2(x_3)
+    \end{bmatrix}}_{\boldsymbol{\Psi}_{3 \times 2}}
+    \underbrace{\begin{bmatrix}
+        \alpha_1 \\ \alpha_2
+    \end{bmatrix}}_{\boldsymbol{\alpha}_{2 \times 1}}
+    \label{eqn:Assumed_Model}
+\end{equation}
+
+We call each row and column of the matrix $\boldsymbol{\Psi}_{3 \times 2}$ as row and column vector, respectively. Let $\boldsymbol{\psi}_{m_1}, \boldsymbol{\psi}_{m_2}$ denote the column vectors and $\boldsymbol{\psi}_{n_1}, \boldsymbol{\psi}_{n_2}, \boldsymbol{\psi}_{n_3}$ denote the row vectors. The components of $\boldsymbol{\alpha}$, $\alpha_1$ and $\alpha_2$ are the coefficients or weights for the column vectors $\boldsymbol{\psi}_{m_1}$ and $\boldsymbol{\psi}_{m_2}$. In Matlab, we set $\boldsymbol{\Psi}_{3 \times 2} = [[1 \; 3 \; 2]^T, \, [2 \; 1 \; {-1}]^T]$ which has four fundamental subspaces, such as, row space, column space, null space and left null space. A simplified explanation of the four fundamental spaces are provided below but a detail discussion can be found in \cite[p.~71]{strang2012linear}
+
+\begin{mdframed}[
+    frametitle={\colorbox{gray!15}{\strut ~Preliminaries~}}, % Shaded box fits text exactly
+    frametitleaboveskip=0pt,
+    frametitlebelowskip=5pt,
+    innertopmargin=5pt
+]
+\textbf{Column space:} The matrix $\boldsymbol{\Psi}_{3 \times 2}$ in equation \ref{eqn:Assumed_Model}  contains two columns of three entries each, meaning the column vectors live in $\mathbb{R}^3$. If the two columns are linearly independent (one column can not be represented in terms of the other column), then their linear combinations ($\alpha_1 \boldsymbol{\psi}_{m_1} + \alpha_2 \boldsymbol{\psi}_{m_2}$) span a two dimensional plane $\mathbb{R}^2$ called the column space. The linear independence and spanning property makes them the basis vectors of this subspace. In other words, all vectors in the column space for all choices of $\alpha_1$ and $\alpha_2$ are linear combinations of these two basis vectors. The dimension of the column space is known as rank of the matrix, denoted $r$, which is $2$ in this case and refers to the linearly independent columns. 
+
+\textbf{Row space:} Similar to the column space, the row space is spanned by the basis vectors of the row space. The matrix $\boldsymbol{\Psi}_{3 \times 2}$ contains three rows of two entries each, so the row vectors live in $\mathbb{R}^2$. By definition, column rank equals row rank. Therefore, the row space spans entire $\mathbb{R}^2$ and two of the three row vectors are linearly independent. In other words, like every vector in the row space, the remaining row vector is a linear combination of the other two basis row vectors. When rank equals the number of rows, we call it full row rank matrix. In this case, $r<3$, so $\boldsymbol{\Psi}_{3 \times 2}$ not a full row rank.
+
+\textbf{Null space:} Unlike the previous two subspaces, null space is formed by those vectors of $\boldsymbol{\alpha} \in \mathbb{R}^2$ that produce zero vector when multiplied by the matrix $\boldsymbol{\Psi}_{3 \times 2}$, i.e., $\boldsymbol{\Psi}_{3 \times 2} \boldsymbol{\alpha} = \textbf{0}$. For a matrix of full column rank, the null space contains zero vector only. The dimension of null space is called nullity and it is (number of columns)$-r$.
+
+\textbf{Left null space:} This subspace lives in $\mathbb{R}^3$ comprising the vectors $\boldsymbol{\beta}$ such that $\boldsymbol{\Psi}_{3 \times 2}^T \boldsymbol{\beta} = \textbf{0}$. Since the columns of $\boldsymbol{\Psi}_{3 \times 2}^T$ are the rows of $\boldsymbol{\Psi}_{3 \times 2}$, the transpose of $\boldsymbol{\Psi}_{3 \times 2}^T \boldsymbol{\beta} = 0$, i.e., $\boldsymbol{\beta}^T\boldsymbol{\Psi}_{3 \times 2}  = \textbf{0}$ produce a row vector. Such a row vector $\boldsymbol{\beta}^T$ is called left null vector of $\boldsymbol{\Psi}_{3 \times 2}$.
+
+According to the fundamental theorem of Linear Algebra \cite[p.~75]{strang2012linear}, (1) column space dimension (r) + null space dimension of $\boldsymbol{\Psi}_{3 \times 2}$ = 2 (number of columns); (2) row space dimension (r) + left null space dimension of $\boldsymbol{\Psi}_{3 \times 2}$ = 3 (number of rows). Moreover, row space and null space are orthogonal complement of $\mathbb{R}^2$, i.e., all the vectors of row space are orthogonal to the null space. Similarly, column space and left null space are orthogonal complement in $\mathbb{R}^3$ \cite[p.~87]{strang2012linear}.
+\end{mdframed}
+
+\subsection{Solution when $\boldsymbol{\Psi}$ has full column rank}
+\label{sec:full_column_rank}
+
+A square matrix has equal number of rows and columns but in most of the cases, we work with tall matrix whose number of rows are greater than number of columns. $\boldsymbol{\Psi}_{3 \times 2}$ is a tall matrix as well and in this case, we assume it has rank $(r =2)$. When $r$ equals the number of columns, the matrix is called full column rank. For tall matrices, solution (coefficients or weights) does not exist except for a thin subset of right hand side. 
+
+\begin{figure}[!htb]
+    \centering
+    \begin{subfigure}[b]{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/RowSpace.pdf}
+        \caption{}
+        \label{fig:sub1}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/ColSpace.pdf}
+        \caption{}
+        \label{fig:sub2}
+    \end{subfigure}
+    \caption{The four fundamental subspaces of $\boldsymbol{\Psi}_{3 \times 2}$ and the effect of
+noise. (a) Parameter space: the row space is all of $\mathbb{R}^2$ and the null space contains
+only the zero vector, so the least-squares solution is unique. Noise shifts it from the true
+parameters $\boldsymbol{\alpha}_t$ to $\boldsymbol{\alpha}_o$. (b) Data space: the noiseless
+data $\mathbf{Y}_t = \boldsymbol{\Psi}\boldsymbol{\alpha}_t$ lie in the column space (plane),
+while the noisy data $\mathbf{Y} = \mathbf{Y}_t + \boldsymbol{\epsilon}$ do not. The component
+$\boldsymbol{\epsilon}_{col}$ causes the shift in the parameters, and
+$\boldsymbol{\epsilon}_{left}$, in the left null space, is the residual.}
+    \label{fig:Fundamental_subspaces}
+\end{figure}
+
+The noise less pressure vector $\textbf{Y}_t$ lives in the column space of $\boldsymbol{\Psi}_{3 \times 2}$ for a very thin subset of all possible choices of $\boldsymbol{\alpha}$. Thus $\textbf{Y}_t$ can be written as a linear combination of the column vectors as shown below when for example $\alpha_1 = 0$, $\alpha_2 = 1$, or $\alpha_1 = 1$, $\alpha_2 = 0$, or both are $1$:
+
+\begin{equation}
+    \underbrace{\begin{bmatrix}
+        y_{t_1} \\ y_{t_2} \\ y_{t_3}
+    \end{bmatrix}}_{\mathbf{Y}_{t}}
+    =
+    \alpha_1
+    \underbrace{\begin{bmatrix}
+        \psi_1(x_1) \\ \psi_1(x_2) \\ \psi_1(x_3)
+    \end{bmatrix}}_{\boldsymbol{\psi}_{m_1}}
+    + \alpha_2
+    \underbrace{\begin{bmatrix}
+        \psi_2(x_1) \\ \psi_2(x_2) \\ \psi_2(x_3)
+    \end{bmatrix}}_{\boldsymbol{\psi}_{m_2}}
+    \label{eqn:system_of_lin_noiseless}
+\end{equation}
+
+Figure \ref{fig:Fundamental_subspaces} (a) and (b) shows the four fundamental subspaces of $\boldsymbol{\Psi}_{3 \times 2}$. The column space is a plane ($\mathbb{R}^2$) living in a three dimensional space $\mathbb{R}^3$. The only dimension left in $\mathbb{R}^3$ is a one dimensional line which represents the left null space (shown in red). The green vector $\textbf{Y}_t = \boldsymbol{\Psi}_{3 \times 2}\boldsymbol{\alpha}_t$ lying in the column space $(||\textbf{Y}_t-\boldsymbol{\Psi}_{3 \times 2} \boldsymbol{\alpha}_t|| = 0)$ for one of those certain subset of $\boldsymbol{\alpha}$ say $\boldsymbol{\alpha}_t$. That certain parameter vector $\boldsymbol{\alpha}_t$ which is a unique solution of the system of linear equations in \ref{eqn:system_of_lin_noiseless} is a linear combination of the basis vectors of row space, since null space contains $\textbf{0}$ vector only (see Figure \ref{fig:Fundamental_subspaces}(a)). Adding noise vector $\boldsymbol{\epsilon} = [\epsilon_1, \epsilon_2, \epsilon_3]^T$ to the true pressure vector $\textbf{Y}_t$ takes it outside of the column space, meaning, $\textbf{Y}=\textbf{Y}_t + \boldsymbol{\epsilon}$ is no longer a linear combination of the column vectors. Our goal therefore is to find a vector $\boldsymbol{\alpha} = \boldsymbol{\alpha}_o$ so that the error $||\textbf{Y}-\boldsymbol{\Psi}_{3 \times 2} \boldsymbol{\alpha}_o||$ becomes minimum. The vector $\boldsymbol{\Psi}_{3 \times 2}\boldsymbol{\alpha}_o$ is the projection and the closest possible vector of $\textbf{Y}$ in the column space. Since column space and left null space are orthogonal complement to each other $\boldsymbol{\epsilon}$ decomposes to left null space component $\boldsymbol{\epsilon}_{left}$ and column space component $\boldsymbol{\epsilon}_{col}$. $\boldsymbol{\epsilon}_{col}$ shifts $\boldsymbol{\Psi}_{3 \times 2}\boldsymbol{\alpha}_t$ to $\boldsymbol{\Psi}_{3 \times 2}\boldsymbol{\alpha}_o$ and $\boldsymbol{\epsilon}_{left}$ shifts $\boldsymbol{\Psi}_{3 \times 2}\boldsymbol{\alpha}_o$ out of column space (see Figure \ref{fig:Fundamental_subspaces}(b)). Therefore, the error vector $\boldsymbol{\epsilon}_{left} = \textbf{Y}-\boldsymbol{\Psi}_{3 \times 2} \boldsymbol{\alpha}_o$ must be orthogonal to $\boldsymbol{\Psi}_{3 \times 2}\boldsymbol{\alpha}_o$. In fact, all the vectors $\boldsymbol{\Psi}_{3 \times 2}\boldsymbol{\alpha}$ in the column space for all choices of $\alpha_1$ and $\alpha_2$ must be orthogonal to $\boldsymbol{\epsilon}_{left}$. Thus we can write,
+
+\begin{equation}
+    \begin{split}
+        &(\boldsymbol{\Psi}_{3 \times 2}\boldsymbol{\alpha})^T (\boldsymbol{\Psi}_{3 \times 2}\boldsymbol{\alpha}_o - \textbf{Y}) = 0\\
+        &\boldsymbol{\alpha}^T[\boldsymbol{\Psi}_{2 \times 3}^T \boldsymbol{\Psi}_{3 \times 2}\boldsymbol{\alpha}_o - \boldsymbol{\Psi}_{2 \times 3}^T\textbf{Y}] = 0 
+    \end{split}
+\end{equation}
+
+This holds for any $\boldsymbol{\alpha}$. Since $\boldsymbol{\alpha}^T$ can not be $0$, the equation inside the bracket has to be $0$. Therefore, we can write,
+
+\begin{equation}
+    \boldsymbol{\alpha}_o = (\boldsymbol{\Psi}_{2 \times 3}^T\boldsymbol{\Psi}_{3 \times 2})^{-1}\boldsymbol{\Psi}_{2 \times 3}^T\textbf{Y}
+    \label{eqn:normal_eqn}
+\end{equation}
+
+The equation \ref{eqn:normal_eqn} represents the optimal parameter vector in row space found in equation \ref{eqn:optimal_alpha} by minimizing the error or loss function $\mathcal{L}$ with respect to $\boldsymbol{\alpha}$. This is also called as the normal equation of least square.
+
+% \subsection{When $\boldsymbol{\Psi}_{3 \times 2}$ is not full column rank}
+% \label{sec:rank_deficient}
+
+% In the previous case, we assumed $\boldsymbol{\Psi}_{3 \times 2}$ has full column rank, i.e., the columns are linearly independent. This condition of having full column rank lead to the optimal parameter vector in equation \ref{eqn:normal_eqn} which is a unique solution. However, in reality, we might not have a matrix that satisfy this condition. For example, say we add $\boldsymbol{\psi}_{m_3}$ as a linear combination of the two linearly independent columns $\boldsymbol{\psi}_{m_1}$ and $\boldsymbol{\psi}_{m_2}$ to the matrix $\boldsymbol{\Psi}_{3 \times 2}$ and get $\boldsymbol{\Psi}_{3 \times 3}$. The rank of $\boldsymbol{\Psi}_{3 \times 3}$ is again $r = 2$. Thus the null space dimension will now become $3 - 2 =1$. Row space is now a two dimensional plane living in $\mathbb{R}^3$ and null space is a line $(\mathbb{R}^1)$. Gaussian elimination transforms $\boldsymbol{\Psi}_{3 \times 3}$ to an upper triangular matrix $\textbf{U}$ and enable us to find the null space vector.
+
+% \begin{equation}
+%     \underbrace{\begin{bmatrix}
+%         \tilde{y}_1 \\ \tilde{y}_2^{(1)} \\ \tilde{y}_3^{(2)}
+%     \end{bmatrix}}_{\tilde{\mathbf{Y}}^{(2)}_{3 \times 1}}
+%     =
+%     \underbrace{\begin{bmatrix}
+%         \psi_{11} & \psi_{21} & \psi_{31} \\
+%         0 & \psi_{22}^{(1)} & \psi_{32}^{(1)} \\
+%         0 & 0 & 0
+%     \end{bmatrix}}_{\mathbf{U}_{3 \times 3}}
+%     \underbrace{\begin{bmatrix}
+%         \alpha_1 \\ \alpha_2 \\ \alpha_3
+%     \end{bmatrix}}_{\boldsymbol{\alpha}_{3 \times 1}}
+%     \tag{1.45}
+% \end{equation}
+
+% where $\psi_{ji} := \psi_j(x_i)$ denotes the $j$-th basis function evaluated at
+% sample point $x_i$, and
+
+% \[
+% \psi_{ji}^{(1)} := \psi_{ji} - l_{i1}\,\psi_{j1}, \, j = 2,3, \; i = 2,3; \,
+% \tilde{y}_2^{(1)} = \tilde{y}_2 - l_{21}\tilde{y}_1, \,
+% \tilde{y}_3^{(1)} = \tilde{y}_3 - l_{31}\tilde{y}_1,
+% \]
+% \[
+% \psi_{33}^{(2)} := \psi_{33}^{(1)} - l_{32}\,\psi_{32}^{(1)}, \,
+% \tilde{y}_3^{(2)} = \tilde{y}_3^{(1)} - l_{32}\tilde{y}_2^{(1)},
+% l_{21} = \frac{\psi_{12}}{\psi_{11}}, \,
+% l_{31} = \frac{\psi_{13}}{\psi_{11}}, \,
+% l_{32} = \frac{\psi_{23}^{(1)}}{\psi_{22}^{(1)}}
+% \]
+
+% \begin{figure}[t]
+%     \centering
+%     \includegraphics[width=0.5\linewidth]{images/NonTrivialNull.pdf}
+%     \caption{Non-unique least-squares solutions when $\boldsymbol{\Psi}$ is rank deficient. Every
+% solution can be written as $\boldsymbol{\alpha} = \boldsymbol{\alpha}_p +
+% \boldsymbol{\alpha}_{null}$, where $\boldsymbol{\alpha}_p$ lies in the row space and
+% $\boldsymbol{\alpha}_{null}$ in the null space. All points on the dashed black line give the
+% same prediction $\boldsymbol{\Psi}\boldsymbol{\alpha}$, and $\boldsymbol{\alpha}_p$ is the one
+% with the smallest norm.}
+%     \label{fig:Fig9}
+% \end{figure}
+
+% The diagonal entries $\psi_{11}, \psi_{22}^{(1)}$ are the pivots of the
+% upper-triangular system $\textbf{U}$. The components $\alpha_1$ and $\alpha_2$ corresponds to the columns $\boldsymbol{\psi}_{m1}$ and $\boldsymbol{\psi}_{m2}$ with pivots and called basic variables. On the contrary, $\alpha_3$ is with column $\boldsymbol{\psi}_{m3}$ without pivots and called free variable. Let $\textbf{U}\boldsymbol{\alpha} = 0$ and by back-substitution, we determine the basic variables in terms of the free variables,
+
+% \begin{equation}
+% \alpha_2 = -\frac{\psi_{32}^{(1)}}{\psi_{22}^{(1)}}\,\alpha_3
+% \tag{1.45a}
+% \end{equation}
+
+% \begin{equation}
+% \alpha_1 = \frac{\psi_{21}\,\psi_{32}^{(1)} - \psi_{31}\,\psi_{22}^{(1)}}{\psi_{11}\,\psi_{22}^{(1)}}\,\alpha_3
+% \tag{1.45b}
+% \end{equation}
+
+% For these components let $\boldsymbol\alpha = \boldsymbol\alpha_{null}$,
+
+% \begin{equation}
+% \boldsymbol\alpha_{null} = \alpha_3
+% \begin{bmatrix}
+% \dfrac{\psi_{21}\,\psi_{32}^{(1)} - \psi_{31}\,\psi_{22}^{(1)}}{\psi_{11}\,\psi_{22}^{(1)}} \\[2ex]
+% -\dfrac{\psi_{32}^{(1)}}{\psi_{22}^{(1)}} \\[1.5ex]
+% 1
+% \end{bmatrix}
+% \tag{1.46}
+% \end{equation}
+
+% All vectors $\boldsymbol{\alpha}_{null}$ for all choices of $\alpha_3$ goes to $0$ when multiplied by the matrix $\textbf{U}$. The subspace formed by these infinitely many vectors is called null space and the vector $\boldsymbol{\alpha}_{null}$ for $\alpha_3 = 1$ is the basis vector of this null space. Now for a particular pressure vector $\textbf{Y}$, $\textbf{U}\boldsymbol{\alpha} = \textbf{Y}$ gives the following parameter vector,
+
+% \begin{equation}
+% \boldsymbol\alpha =
+% \underbrace{
+% \begin{bmatrix}
+% \dfrac{\tilde{y}_1 - \psi_{21}\,\tilde{y}_2^{(1)}/\psi_{22}^{(1)}}{\psi_{11}} \\[2.5ex]
+% \dfrac{\tilde{y}_2^{(1)}}{\psi_{22}^{(1)}} \\[1.5ex]
+% 0
+% \end{bmatrix}
+% }_{\boldsymbol\alpha_p}
+% +\;\alpha_3
+% \underbrace{
+% \begin{bmatrix}
+% \dfrac{\psi_{21}\,\psi_{32}^{(1)} - \psi_{31}\,\psi_{22}^{(1)}}{\psi_{11}\,\psi_{22}^{(1)}} \\[2.5ex]
+% -\dfrac{\psi_{32}^{(1)}}{\psi_{22}^{(1)}} \\[1.5ex]
+% 1
+% \end{bmatrix}
+% }_{\boldsymbol\alpha_{null}}
+% \tag{1.45}
+% \end{equation}
+
+% The first term $\boldsymbol{\alpha}_p$ appears for the particular pressure vector $\textbf{Y}$ which is a linear combination of the basis vectors of the row space. Since the elimination operations are reversible, the row and null space of $\textbf{U}$ are same for $\boldsymbol{\Psi}_{3 \times 3}$ as well. The parameter vector $\boldsymbol{\alpha}$ for $\boldsymbol{\Psi}_{3 \times 3}\boldsymbol{\alpha} = \textbf{Y}$ is decomposed into a row space component and a null space component. The non-trivial null space of $\boldsymbol{\Psi}_{3 \times 3}$ gives us infinitely many $\boldsymbol{\alpha} = \boldsymbol{\alpha}_p + \boldsymbol{\alpha}_{null}$ that satisfy $\boldsymbol{\Psi}_{3 \times 3}\boldsymbol{\alpha} =\textbf{Y}$. Figure \ref{fig:Fig9} shows that the null space has been shifted to the tip of $\boldsymbol{\alpha}_p$. Our goal here is to choose the $\boldsymbol{\alpha}$ that minimizes the error $||\textbf{Y}-\boldsymbol{\Psi}_{3 \times 2} \boldsymbol{\alpha}||$. The Row space component $\boldsymbol{\alpha}_p$ is common to all $\boldsymbol{\alpha}$ and itself is the vector that satisfy $\boldsymbol{\Psi}_{3 \times 3}\boldsymbol{\alpha} =\textbf{Y}$, since $\boldsymbol{\Psi}_{3 \times 3}(\boldsymbol{\alpha}_p + \boldsymbol{\alpha}_{null}) = \boldsymbol{\Psi}_{3 \times 3}\boldsymbol{\alpha}_p + 0 = \textbf{Y}$. All vectors $\boldsymbol{\alpha}$ differ from fixed $\boldsymbol{\alpha}_p$ in the null space component, so $\boldsymbol{\alpha}_p$ is the vector of minimum length that minimizes the error  $||\textbf{Y}-\boldsymbol{\Psi}_{3 \times 2} \boldsymbol{\alpha}_p||$. In conclusion, $\boldsymbol{\Psi}_{3 \times 3} \boldsymbol{\alpha}_p$ is the projection of $\textbf{Y}$ in the column space which gives us the optimal parameter vector $\boldsymbol{\alpha}_o =\boldsymbol{\alpha}_p$. This discussion also reveals that the optimal parameter vector $\boldsymbol{\alpha}_o$ is related with the pressure vector $\textbf{Y}$ through an inverse matrix. A detail discussion on inverse matrix can be found in \cite[p.~30]{strang2012linear}
+
+\subsection{Solution when $\boldsymbol{\Psi}$ is rank deficient}
+\label{sec:rank_deficient}
+
+In the previous case, we assumed that $\boldsymbol{\Psi}_{3 \times 2}$ has full column rank, i.e., its columns are linearly independent. This condition leads to the unique optimal parameter vector in equation \ref{eqn:normal_eqn}. In practice, however, the matrix might not satisfy this condition. For example, say we add a third column $\boldsymbol{\psi}_{m_3}$, which is a linear combination of the two linearly independent columns $\boldsymbol{\psi}_{m_1}$ and $\boldsymbol{\psi}_{m_2}$, to the matrix $\boldsymbol{\Psi}_{3 \times 2}$ and get $\boldsymbol{\Psi}_{3 \times 3}$. The rank of $\boldsymbol{\Psi}_{3 \times 3}$ is again $r = 2$, so the dimension of the null space is now $3 - 2 = 1$. The row space is a two-dimensional plane in $\mathbb{R}^3$ and the null space is a line in $\mathbb{R}^3$ orthogonal to it. The column space is unchanged, since the new column already lies in it.
+
+Our goal is to choose the $\boldsymbol{\alpha}$ that minimizes the error $||\mathbf{Y} - \boldsymbol{\Psi}_{3 \times 3}\boldsymbol{\alpha}||$. As before, the minimum is reached when the prediction $\tilde{\mathbf{Y}} = \boldsymbol{\Psi}_{3 \times 3}\boldsymbol{\alpha}$ is the projection of $\mathbf{Y}$ onto the column space. In the following, $\tilde{\mathbf{Y}}$ denotes this projection. Gaussian elimination transforms $\boldsymbol{\Psi}_{3 \times 3}$ to an upper-triangular matrix $\mathbf{U}$ and enables us to find the null space and the solutions,
+
+\begin{equation}
+    \underbrace{\begin{bmatrix}
+        \tilde{y}_1 \\ \tilde{y}_2^{(1)} \\ \tilde{y}_3^{(2)}
+    \end{bmatrix}}_{\tilde{\mathbf{Y}}^{(2)}_{3 \times 1}}
+    =
+    \underbrace{\begin{bmatrix}
+        \psi_{11} & \psi_{21} & \psi_{31} \\
+        0 & \psi_{22}^{(1)} & \psi_{32}^{(1)} \\
+        0 & 0 & 0
+    \end{bmatrix}}_{\mathbf{U}_{3 \times 3}}
+    \underbrace{\begin{bmatrix}
+        \alpha_1 \\ \alpha_2 \\ \alpha_3
+    \end{bmatrix}}_{\boldsymbol{\alpha}_{3 \times 1}}
+    \label{eqn:upper_triangular}
+\end{equation}
+
+where $\psi_{ji} := \psi_j(x_i)$ denotes the $j$-th basis function evaluated at sample point $x_i$, and
+
+\begin{gather*}
+    l_{21} = \frac{\psi_{12}}{\psi_{11}}, \quad
+    l_{31} = \frac{\psi_{13}}{\psi_{11}}, \quad
+    l_{32} = \frac{\psi_{23}^{(1)}}{\psi_{22}^{(1)}}, \\
+    \psi_{ji}^{(1)} := \psi_{ji} - l_{i1}\,\psi_{j1}, \quad j = 2,3, \; i = 2,3, \\
+    \tilde{y}_2^{(1)} = \tilde{y}_2 - l_{21}\,\tilde{y}_1, \quad
+    \tilde{y}_3^{(1)} = \tilde{y}_3 - l_{31}\,\tilde{y}_1, \\
+    \psi_{33}^{(2)} := \psi_{33}^{(1)} - l_{32}\,\psi_{32}^{(1)} = 0, \quad
+    \tilde{y}_3^{(2)} = \tilde{y}_3^{(1)} - l_{32}\,\tilde{y}_2^{(1)} = 0.
+\end{gather*}
+
+Here $\psi_{33}^{(2)} = 0$ because the third column is a linear combination of the first two, and $\tilde{y}_3^{(2)} = 0$ because $\tilde{\mathbf{Y}}$ lies in the column space.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.5\linewidth]{images/NonTrivialNull.pdf}
+    \caption{Non-unique least-squares solutions when $\boldsymbol{\Psi}$ is rank deficient. Every solution can be written as $\boldsymbol{\alpha} = \boldsymbol{\alpha}_p + \boldsymbol{\alpha}_{null}$, where $\boldsymbol{\alpha}_p$ lies in the row space and $\boldsymbol{\alpha}_{null}$ in the null space. All points on the dashed black line give the same prediction $\boldsymbol{\Psi}\boldsymbol{\alpha}$, and $\boldsymbol{\alpha}_p$ is the one with the smallest norm.}
+    \label{fig:Fig9}
+\end{figure}
+
+The diagonal entries $\psi_{11}$ and $\psi_{22}^{(1)}$, assumed to be nonzero, are the pivots of the upper-triangular matrix $\mathbf{U}$. The components $\alpha_1$ and $\alpha_2$ correspond to the columns with pivots and are called basic variables. In contrast, $\alpha_3$ corresponds to the column without a pivot and is called a free variable. To find the null space, we set $\mathbf{U}\boldsymbol{\alpha} = \mathbf{0}$ and determine the basic variables in terms of the free variable by back-substitution,
+
+\begin{subequations}
+\begin{align}
+    \alpha_2 &= -\frac{\psi_{32}^{(1)}}{\psi_{22}^{(1)}}\,\alpha_3
+    \label{eqn:null_alpha2} \\
+    \alpha_1 &= \frac{\psi_{21}\,\psi_{32}^{(1)} - \psi_{31}\,\psi_{22}^{(1)}}{\psi_{11}\,\psi_{22}^{(1)}}\,\alpha_3
+    \label{eqn:null_alpha1}
+\end{align}
+\end{subequations}
+
+We denote the vector with these components by $\boldsymbol{\alpha}_{null}$,
+
+\begin{equation}
+    \boldsymbol{\alpha}_{null} = \alpha_3
+    \underbrace{\begin{bmatrix}
+        \dfrac{\psi_{21}\,\psi_{32}^{(1)} - \psi_{31}\,\psi_{22}^{(1)}}{\psi_{11}\,\psi_{22}^{(1)}} \\[2.5ex]
+        -\dfrac{\psi_{32}^{(1)}}{\psi_{22}^{(1)}} \\[2ex]
+        1
+    \end{bmatrix}}_{\mathbf{n}}
+    \label{eqn:null_vector}
+\end{equation}
+
+For every choice of $\alpha_3$, the vector $\boldsymbol{\alpha}_{null}$ goes to $\mathbf{0}$ when multiplied by the matrix $\mathbf{U}$. The subspace formed by these infinitely many vectors is the null space, and $\mathbf{n}$, i.e., $\boldsymbol{\alpha}_{null}$ for $\alpha_3 = 1$, is a basis vector of it. Now, solving $\mathbf{U}\boldsymbol{\alpha} = \tilde{\mathbf{Y}}^{(2)}$ in the same way gives
+
+\begin{equation}
+    \boldsymbol{\alpha} =
+    \underbrace{\begin{bmatrix}
+        \dfrac{\tilde{y}_1 - \psi_{21}\,\tilde{y}_2^{(1)}/\psi_{22}^{(1)}}{\psi_{11}} \\[2.5ex]
+        \dfrac{\tilde{y}_2^{(1)}}{\psi_{22}^{(1)}} \\[2ex]
+        0
+    \end{bmatrix}}_{\boldsymbol{\alpha}_s}
+    +
+    \underbrace{\alpha_3
+    \begin{bmatrix}
+        \dfrac{\psi_{21}\,\psi_{32}^{(1)} - \psi_{31}\,\psi_{22}^{(1)}}{\psi_{11}\,\psi_{22}^{(1)}} \\[2.5ex]
+        -\dfrac{\psi_{32}^{(1)}}{\psi_{22}^{(1)}} \\[2ex]
+        1
+    \end{bmatrix}}_{\boldsymbol{\alpha}_{null}}
+    \label{eqn:general_solution}
+\end{equation}
+
+The first term $\boldsymbol{\alpha}_s$ is the particular solution obtained by setting the free variable $\alpha_3 = 0$. In general, it does not lie in the row space. Removing its null space part gives the row space component
+
+\begin{equation}
+    \boldsymbol{\alpha}_p = \boldsymbol{\alpha}_s - \frac{\mathbf{n}^T\boldsymbol{\alpha}_s}{\mathbf{n}^T\mathbf{n}}\,\mathbf{n}
+    \label{eqn:row_space_solution}
+\end{equation}
+
+In Figure \ref{fig:Fig9}, $\boldsymbol{\alpha}_s$ would be the point on the dashed line
+where $\alpha_3 = 0$, and equation \ref{eqn:row_space_solution} moves it along the line
+to $\boldsymbol{\alpha}_p$. Since the elimination operations are reversible, $\mathbf{U}$ and $\boldsymbol{\Psi}_{3 \times 3}$ have the same row space and null space. Every solution of $\boldsymbol{\Psi}_{3 \times 3}\boldsymbol{\alpha} = \tilde{\mathbf{Y}}$ can therefore be decomposed into the row space component $\boldsymbol{\alpha}_p$, which is common to all solutions, and a null space component $\boldsymbol{\alpha}_{null}$. The non-trivial null space gives us infinitely many such solutions, since $\boldsymbol{\Psi}_{3 \times 3}(\boldsymbol{\alpha}_p + \boldsymbol{\alpha}_{null}) = \boldsymbol{\Psi}_{3 \times 3}\boldsymbol{\alpha}_p + \mathbf{0} = \tilde{\mathbf{Y}}$, and all of them give the same minimum error. Figure \ref{fig:Fig9} shows these solutions as the null space shifted to the tip of $\boldsymbol{\alpha}_p$. Because the row space and the null space are orthogonal,
+
+\begin{equation}
+    ||\boldsymbol{\alpha}||^2 = ||\boldsymbol{\alpha}_p||^2 + ||\boldsymbol{\alpha}_{null}||^2 \geq ||\boldsymbol{\alpha}_p||^2
+    \label{eqn:min_norm}
+\end{equation}
+
+so $\boldsymbol{\alpha}_p$ is the solution of minimum length. In conclusion, $\boldsymbol{\Psi}_{3 \times 3}\boldsymbol{\alpha}_p$ is the projection of $\mathbf{Y}$ onto the column space, and we choose $\boldsymbol{\alpha}_o = \boldsymbol{\alpha}_p$ as the optimal parameter vector. It is related to the pressure vector $\mathbf{Y}$ through the pseudoinverse, $\boldsymbol{\alpha}_o = \boldsymbol{\Psi}_{3 \times 3}^{+}\mathbf{Y}$. The ordinary inverse cannot be used here, since $\boldsymbol{\Psi}_{3 \times 3}$ is singular. A detailed discussion of inverse matrices can be found in \cite[p.~30]{strang2012linear}.
+
+\begin{mdframed}[
+    frametitle={\colorbox{gray!15}{\strut ~Preliminaries~}}, % Shaded box fits text exactly
+    frametitleaboveskip=0pt,
+    frametitlebelowskip=5pt,
+    innertopmargin=5pt
+]
+\textbf{Inverse Matrix:} If a matrix $\boldsymbol{\Psi}$ has its inverse denoted $\boldsymbol{\Psi}^{-1}$, then the inverse matrix multiplied from both left and right produces identity matrix $\textbf{I}$.
+\begin{equation}
+    \boldsymbol{\Psi}^{-1}\boldsymbol{\Psi}=\boldsymbol{\Psi}\boldsymbol{\Psi}^{-1}=\textbf{I}
+\end{equation}
+The inverse matrix must have the same dimension as the original matrix otherwise it can not be multiplied from both left and right. This forces $\boldsymbol{\Psi}$ to be a square non singular matrix, meaning its rank is equal to the number of rows and columns.
+
+\textbf{Left inverse matrix:} When $\boldsymbol{\Psi}$ is a tall matrix, we get a unique and at most one parameter vector $\boldsymbol{\alpha}$ that satisfy $\boldsymbol{\Psi} \boldsymbol{\alpha} = \textbf{Y}$. In this case, there exists a left inverse that produces $\textbf{I}$ when multiplied to $\boldsymbol{\Psi}$ from left.
+
+\begin{equation}
+    \boldsymbol{\Psi}^{-1}\boldsymbol{\Psi} = \textbf{I};\boldsymbol{\Psi}\boldsymbol{\Psi}^{-1} \neq \textbf{I}
+\end{equation}
+
+This is true for any matrix which is either (1) tall and full column rank or (2) square non-singular. For square non-singular, the left inverse coincides with the two sided inverse.
+
+\textbf{Right inverse matrix:} When $\boldsymbol{\Psi}$ is a fat matrix (for example $\boldsymbol{\Psi}_{3 \times 3}$ becomes fat if we would add two extra columns instead one), we get at least one parameter vector $\boldsymbol{\alpha}$ for every $\textbf{Y}$ that satisfy $\boldsymbol{\Psi} \boldsymbol{\alpha} = \textbf{Y}$. In this case, there exists a right inverse that produces $\textbf{I}$ when multiplied to $\boldsymbol{\Psi}$ from right.
+
+\begin{equation}
+    \boldsymbol{\Psi}^{-1}\boldsymbol{\Psi} \neq \textbf{I};\boldsymbol{\Psi}\boldsymbol{\Psi}^{-1} = \textbf{I}
+\end{equation}
+This is true for any matrix which is either (1) fat and full row rank or (2) square non-singular. For square non-singular, the right inverse coincides with the two sided inverse.
+\end{mdframed}
+
+Let $\boldsymbol{\Psi}^{+}$ is the pseudoinverse of the matrix $\boldsymbol{\Psi}$. $\boldsymbol{\Psi} \boldsymbol{\Psi}^{+}\mathbf{Y}$ always produce the projection of $\textbf{Y}$ in the column space and produces the minimum norm solution for every matrix $\boldsymbol{\Psi}$. For a square non-singular matrix $\boldsymbol{\Psi}$, the optimal parameter vector $\boldsymbol{\alpha} = \boldsymbol{\Psi}^{-1} \textbf{Y}$, i.e., $\boldsymbol{\Psi}^{+}$ becomes $\boldsymbol{\Psi}^{-1}$. When $\boldsymbol{\Psi}$ is tall and full column rank $\boldsymbol{\Psi}^{+} = (\boldsymbol{\Psi}^T\boldsymbol{\Psi})^{-1}\boldsymbol{\Psi}^T$ and when $\boldsymbol{\Psi}$ is full row rank then $\boldsymbol{\Psi}^{+} = \boldsymbol{\Psi}^T(\boldsymbol{\Psi}\boldsymbol{\Psi}^T)^{-1}$. When
+it has neither, as for $\boldsymbol{\Psi}_{3 \times 3}$ above, both
+$\boldsymbol{\Psi}^T\boldsymbol{\Psi}$ and $\boldsymbol{\Psi}\boldsymbol{\Psi}^T$ are singular,
+and $\boldsymbol{\Psi}^{+}$ is computed from the singular value decomposition \cite[p.~142]{strang2012linear} \cite[p.~126]{strang2019linear}. $\boldsymbol{\Psi} = \mathbf{P}\boldsymbol{\Sigma}\mathbf{Q}^T$, where $\mathbf{P}$ and
+$\mathbf{Q}$ are orthogonal matrices and $\boldsymbol{\Sigma}$ contains the singular values
+$\sigma_i$ on its diagonal. The pseudoinverse is then
+
+\begin{equation}
+    \boldsymbol{\Psi}^{+} = \mathbf{Q}\boldsymbol{\Sigma}^{+}\mathbf{P}^T
+    \label{eqn:pinv_svd}
+\end{equation}
+
+where $\boldsymbol{\Sigma}^{+}$ is the transpose of $\boldsymbol{\Sigma}$ with each nonzero
+$\sigma_i$ replaced by $1/\sigma_i$, while the zeros remain zero. A zero singular value
+corresponds to a null space direction. Since it remains zero in $\boldsymbol{\Sigma}^{+}$, the
+solution $\boldsymbol{\Psi}^{+}\mathbf{Y}$ has no component in the null space, which is why it
+has minimum norm.
+
+% $\boldsymbol{\Psi} = \mathbf{P}\boldsymbol{\Sigma}\mathbf{Q}^T$ as
+% $\boldsymbol{\Psi}^{+} = \mathbf{Q}\boldsymbol{\Sigma}^{+}\mathbf{P}^T$, where
+% $\boldsymbol{\Sigma}^{+}$ is obtained by transposing $\boldsymbol{\Sigma}$ and inverting its
+% nonzero singular values.
+
+% Let's summaries the above two cases we discussed. (1) When $n>m=r$. The system $\boldsymbol{\Psi}\boldsymbol{\alpha} = \textbf{Y}$ has usually no solution except when $\textbf{Y}$ is in the column space of $\boldsymbol{\Psi}$. If the columns of $\boldsymbol{\Psi}$ are linearly independent (full rank) and not too ill-conditioned then $\boldsymbol{\Psi}^{+}=(\boldsymbol{\Psi}^T\boldsymbol{\Psi})^{-1}\boldsymbol{\Psi}^T$ gives us the unique solution i.e., the projection $\boldsymbol{\Psi}\boldsymbol{\alpha}_o$ of $\textbf{Y}$ in columns space of $\boldsymbol{\Psi}$. (2) When $n<m$ the system $\boldsymbol{\Psi}\boldsymbol{\alpha} = \textbf{Y}$ has many solutions if it has one. $\boldsymbol{\Psi}$ has non trivial null space. The $\boldsymbol{\Psi}^{+}$ gives us the minimum norm solution by removing the null space component.
+
+
+\subsection{ Expectation of $\boldsymbol{\alpha}_o$ }
+\label{sec:expectation_alpha}
+
+The assumption of noise $\boldsymbol{\epsilon}$ having mean $\mu_{\boldsymbol{\epsilon}} = 0$ keeps the estimated parameter vector $\boldsymbol{\alpha}_o$ unbiased. This is one of the property of MLE shown in the previous section. Replacing $\textbf{Y} = \boldsymbol{\Psi}\boldsymbol{\alpha}_t+\boldsymbol{\epsilon}$ to equation \ref{eqn:normal_eqn} and manipulating we get \cite[p.~573]{rice2007mathematical},
+\begin{equation}
+    \boldsymbol{\alpha}_o = \boldsymbol{\alpha}_t+(\boldsymbol{\Psi}^T\boldsymbol{\Psi})^{-1}\boldsymbol{\Psi}^T \boldsymbol{\epsilon}
+\end{equation}
+
+The second term on the right hand side is the shift in the parameter vector
+caused by the noise. Multiplying it by $\boldsymbol{\Psi}$ gives the column
+space component $\boldsymbol{\epsilon}_{col}$ (see the discussion of pseudoinverse above). The left null space component $\boldsymbol{\epsilon}_{left}$ has no effect, since
+$\boldsymbol{\Psi}^T\boldsymbol{\epsilon}_{left} = \textbf{0}$ (see the definition of left null space).
+In other words, the optimal vector $\boldsymbol{\alpha}_o$ carries some part of noise. We take $\mathcal{K}$ sample dataset of each having $n$ samples written as $\mathcal{D}_j = \left\{ (y_{j,i}, x_{j,i}) \right\}_{i=1}^{n}, \quad j = 1, \dots, \mathcal{K}$ and find all of the $\mathcal{K}$ optimal parameter vectors $\boldsymbol{\alpha}_{o}$, then the expected value of these $\mathcal{K}$ optimal $\boldsymbol{\alpha}_o$ is,
+
+\begin{equation}
+    E[\boldsymbol{\alpha}_o] = \boldsymbol{\alpha}_t+(\boldsymbol{\Psi}^T\boldsymbol{\Psi})^{-1}\boldsymbol{\Psi}^T E[\boldsymbol{\epsilon}] =\boldsymbol{\alpha}_t 
+\end{equation}
+
+\begin{figure}[!htb]
+    \centering
+    \begin{subfigure}[b]{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/Alpha1_joint.pdf}
+        \caption{}
+        \label{fig:sub1}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.40\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/Alpha2_joint.pdf}
+        \caption{}
+        \label{fig:sub2}
+    \end{subfigure}
+    \caption[Distribution of the estimated parameter vector $\boldsymbol{\alpha}_o$]{Distribution
+of the estimated parameter vector $\boldsymbol{\alpha}_o$ over $\mathcal{K} = 2000$ datasets with
+different noise realizations. (a) Joint Gaussian density $\alpha_1$, and $\alpha_2$. (b) Contours
+of the same density, where each dot is the estimate from one dataset. The star marks the
+expected value $E[\boldsymbol{\alpha}_o]$, which coincides with the true parameter vector
+$\boldsymbol{\alpha}_t$, so the estimator is unbiased. The tilt of the
+contours shows that the errors in $\alpha_1$ and $\alpha_2$ are negatively correlated.}
+    \label{fig:Expectation_of_alpha_hat}
+\end{figure}
+
+Therefore, on average the optimal parameter vector $\boldsymbol{\alpha}_o$ is unbiased (see equation \ref{eqn:bias_definition}). Figure \ref{fig:Expectation_of_alpha_hat} (a) shows the joint Gaussian distribution of vector $\boldsymbol{\alpha}_o$ for $\mathcal{K} = 20000$ noisy sample datasets of the model defined in equation \ref{eqn:Assumed_Model}. The design matrix $\boldsymbol{\Psi}_{3 \times 2}$ is same for all of these $\mathcal{K}$ sample datasets, but $\textbf{Y}$ changes from one sample dataset to another due to random behavior of $\boldsymbol{\epsilon}$. The randomness of $\boldsymbol{\epsilon}$ gives us $\mathcal{K}$ different $\boldsymbol{\alpha}_o$'s shown as white dots in figure \ref{fig:Expectation_of_alpha_hat} (b). The $E[\boldsymbol{\alpha}_o]$ is depicted as star which coincides with true $\boldsymbol{\alpha}_t$. In general on average, $\boldsymbol{\alpha}_o$ having $m$ components coincides with true $\boldsymbol{\alpha}$ even if $\boldsymbol{\epsilon}$ with mean $0$ is correlated and has non constant variance \cite[p.~573]{rice2007mathematical}.
+
+% From the last section, we know for $\boldsymbol{\Psi}_{3 \times 2}$, the joint distribution of the components $\alpha_1$ and $\alpha_2$ of $\boldsymbol{\alpha}_o$ is a two dimensional Gaussian distribution.
+
+\subsection{Variance of $\boldsymbol{\alpha}_{o}$ when $\boldsymbol{\Psi}$ has full column rank}
+\label{sec:opt_alpha_full_column_rank}
+
+Previous sections showed the expression for the PDF of a univariate (one-dimensional) Gaussian distribution. In general, for a design matrix $\boldsymbol{\Psi}$ of size $n \times m$, $\boldsymbol{\alpha}_o$ has $m$ components. We can then express the PDF of the corresponding multivariate Gaussian distribution as \cite[p.~78]{bishop2006pattern}
+
+\begin{equation}
+    \mathcal{N}(\boldsymbol{\alpha}_o|\boldsymbol{\mu}_{\alpha_o}, \boldsymbol{\Sigma}_{\alpha_o}) = \frac{1}{(2 \pi)^{\frac{m}{2}} \sqrt{|\boldsymbol{\Sigma}_{\alpha_o}|}} \exp\left\{-\frac{1}{2}(\boldsymbol{\alpha}_o-\boldsymbol{\mu}_{\alpha_o})^T\boldsymbol{\Sigma}_{\alpha_o}^{-1}(\boldsymbol{\alpha}_o-\boldsymbol{\mu}_{\alpha_o})\right\}
+    \label{eqn:2d_pdf}
+\end{equation}
+
+where $\boldsymbol{\mu}_{\alpha_o} = E[\boldsymbol{\alpha}_o] = \boldsymbol{\alpha}_t$ is the mean and $\boldsymbol{\Sigma}_{\alpha_o}$ is the covariance matrix of $\boldsymbol{\alpha}_o$. For $m=2$ the above equation represents the bivariate Gaussian distribution for $\boldsymbol{\alpha}_o=[\alpha_1,\, \alpha_2]^T$ in figure \ref{fig:Expectation_of_alpha_hat}(a). Based on the assumption of uncorrelated Gaussian noise $\boldsymbol{\epsilon}$ having mean $0$ and constant variance $\sigma_{\epsilon}^2$, we can compute $\boldsymbol{\Sigma}_{\alpha_o}$ in terms of the design matrix $\boldsymbol{\Psi}$ \cite[p.~574]{rice2007mathematical},
+
+\begin{equation}
+\begin{split}
+    \boldsymbol{\Sigma}_{\alpha_o} &= \sigma_{\epsilon}^2(\boldsymbol{\Psi}^T\boldsymbol{\Psi})^{-1}\\
+    &= \sigma_{\epsilon}^2 \boldsymbol{\Sigma}_{\Psi}^{-1}
+\end{split}
+\label{eqn:cov_mat}
+\end{equation}
+
+where $\boldsymbol{\Sigma}_{\Psi} = \boldsymbol{\Psi}^T\boldsymbol{\Psi}$ is the Gram matrix of $\boldsymbol{\Psi}$, whose entries are the dot products of its columns. The covariance matrix $\boldsymbol{\Sigma}_{\alpha_o}$ thus depends on the noise variance $\sigma_{\epsilon}^2$ and on the inverse of the Gram matrix, $\boldsymbol{\Sigma}_{\Psi}^{-1}$, which exists only when $\boldsymbol{\Psi}$ has full column rank.
+
+The multivariate Gaussian distribution in equation \ref{eqn:2d_pdf} depends on $\boldsymbol{\alpha}_o$ through the quadratic form $(\boldsymbol{\alpha}_o-\boldsymbol{\mu}_{\alpha_o})^T\boldsymbol{\Sigma}_{\alpha_o}^{-1}(\boldsymbol{\alpha}_o-\boldsymbol{\mu}_{\alpha_o})$ in the exponent. If we slice the Gaussian surface at a given height, the density $\mathcal{N}(\boldsymbol{\alpha}_o|\boldsymbol{\mu}_{\alpha_o}, \boldsymbol{\Sigma}_{\alpha_o})$ is constant along the slice, and therefore so is the quadratic form. The contour plot in figure \ref{fig:Expectation_of_alpha_hat}(b) shows these constant-level slices viewed from above, which are tilted ellipses for $\boldsymbol{\alpha}_o = [\alpha_1,\, \alpha_2]^T$. The tilt arises from the off diagonal entries of the inverse covariance matrix $\boldsymbol{\Sigma}_{\alpha_o}^{-1} = \frac{1}{\sigma_{\epsilon}^2} \boldsymbol{\Sigma}_{\Psi}$ (using equation \ref{eqn:cov_mat}). We can expand $\boldsymbol{\Sigma}_{\alpha_o}^{-1}$ in matrix form as
+
+\begin{equation}
+\boldsymbol{\Sigma}_{\alpha_o}^{-1}= \frac{1}{\sigma_{\epsilon}^2}
+\begin{bmatrix}
+\langle\boldsymbol{\psi}_1,\boldsymbol{\psi}_1\rangle & \langle\boldsymbol{\psi}_1,\boldsymbol{\psi}_2\rangle & \cdots & \langle\boldsymbol{\psi}_1,\boldsymbol{\psi}_m\rangle \\
+\langle\boldsymbol{\psi}_2,\boldsymbol{\psi}_1\rangle & \langle\boldsymbol{\psi}_2,\boldsymbol{\psi}_2\rangle & \cdots & \langle\boldsymbol{\psi}_2,\boldsymbol{\psi}_m\rangle \\
+\vdots & \vdots & \ddots & \vdots \\
+\langle\boldsymbol{\psi}_m,\boldsymbol{\psi}_1\rangle & \langle\boldsymbol{\psi}_m,\boldsymbol{\psi}_2\rangle & \cdots & \langle\boldsymbol{\psi}_m,\boldsymbol{\psi}_m\rangle
+\end{bmatrix}
+\end{equation}
+
+where $\boldsymbol{\psi}_j$ is the $j$-th column of $\boldsymbol{\Psi}$. This is the inverse of the covariance matrix, so its entries are not the variances and covariances themselves. If any off diagonal entry is nonzero, the covariance matrix is not diagonal either, so at least some components of $\boldsymbol{\alpha}_o$ are correlated. To find the variances of $\boldsymbol{\alpha}_o$ along the directions in which it is uncorrelated, we eliminate the off diagonal entries of $\boldsymbol{\Sigma}_{\alpha_o}^{-1}$ by applying eigen decomposition. A minimal conceptual explanation of eigen decomposition is given below and further details can be found in \cite[p.~190]{strang2012linear}.
+
+% Previous sections showed the expression for the PDF of a univariate (one-dimensional) Gaussian distribution. In general for a design matrix $\boldsymbol{\Psi}$ of size $n \times m$, $\boldsymbol{\alpha}_o$ has $m$ components. We can then express the PDF of the corresponding multivariate Gaussian distribution as \cite[p.~78]{bishop2006pattern}
+
+% \begin{equation}
+%     \mathcal{N}(\boldsymbol{\alpha}_o|, \boldsymbol{\mu_{\alpha_o}}, \boldsymbol{\Sigma_{\alpha_o}}) = \frac{1}{(2 \pi)^{\frac{d}{2}} \sqrt{|\boldsymbol{\Sigma_{\alpha_o}}|}} \exp\{{-\frac{1}{2}}(\boldsymbol{\alpha}_o-\boldsymbol{\mu_{\alpha_o}})^T\boldsymbol{\Sigma_{\alpha_o}^{-1}}(\boldsymbol{\alpha}_o-\boldsymbol{\mu_{\alpha_o}})\}
+%     \label{eqn:2d_pdf}
+% \end{equation}
+
+% %= \frac{1}{\sigma_{\epsilon}^2} \boldsymbol{\Sigma}_{\Psi}$
+% %he major and minor axes of the ellipse points along the eigenvectors of the matrix $\boldsymbol{\Sigma}_{\Psi}$.
+% %
+
+% where, $\boldsymbol{\Sigma_{\alpha_o}}$ is the covariance matrix of $\boldsymbol{\alpha}_o$. For $d=2$ the above equation represents the bivariate Gaussian distribution for $\boldsymbol{\alpha}_o=[\alpha_1,\, \alpha_2]^T$ in figure \ref{fig:Expectation_of_alpha_hat}(a). Based on the assumption of uncorrelated Gaussian $\boldsymbol{\epsilon}$ having mean $0$ and constant variance $\sigma_{\epsilon}^2$, we can compute $\boldsymbol{\Sigma}_{\alpha_o}$ in terms of design matrix $\boldsymbol{\Psi}$ \cite[p.~574]{rice2007mathematical},
+
+% \begin{equation}
+% \begin{split}
+%     \boldsymbol{\Sigma}_{{\alpha}_o} &= \sigma_{\epsilon}^2\boldsymbol(\boldsymbol{\Psi}^T\boldsymbol{\Psi})^{-1}\\
+%     &= \sigma_{\epsilon}^2 \boldsymbol{\Sigma}_{\Psi}^{-1}
+% \end{split}
+% \label{eqn:cov_mat}
+% \end{equation}
+
+% The covariance matrix $\boldsymbol{\Sigma}_{{\alpha}_o}$ depends on the inverse covariance matrix $\boldsymbol{\Sigma}_{\Psi}^{-1}$ of design matrix $\boldsymbol{\Psi}$ and noise variance $\sigma_{\epsilon}^2$. $\boldsymbol{\Sigma}_{\Psi}^{-1}$ is a square matrix that only exists when $\boldsymbol{\Psi}$ is full column rank. The multivariate Gaussian distribution in equation \ref{eqn:2d_pdf} depends on $\boldsymbol{\alpha_o}$ through the quadratic form $(\boldsymbol{\alpha}_o-\boldsymbol{\mu_{\alpha_o}})^T\boldsymbol{\Sigma_{\alpha_o}^{-1}}(\boldsymbol{\alpha}_o-\boldsymbol{\mu_{\alpha_o}})$ of the exponent. Slicing the Gaussian surface at different heights holds the density $\mathcal{N}(\boldsymbol{\alpha}_o|, \boldsymbol{\mu_{\alpha_o}}, \boldsymbol{\Sigma_{\alpha_o}})$ constant at each level. In other words the quadratic form of the exponent becomes constant at each height. The contour plot in \ref{fig:Expectation_of_alpha_hat}(b), viewed from above, shows exactly these constant-level slices representing tilted ellipse for $\boldsymbol{\alpha}_o = [\alpha_1,\, \alpha_2]^T$. The tilt arises from the off diagonal entries of the inverse covariance matrix $\boldsymbol{\Sigma}_{\alpha_o}^{-1} = \frac{1}{\sigma_{\epsilon}^2} \boldsymbol{\Sigma}_{\Psi}$ (using equation \ref{eqn:cov_mat}). We can expand $\boldsymbol{\Sigma}_{\alpha_o}^{-1}$ in matrix form as
+
+% \begin{equation}
+% \begin{split}
+% &\boldsymbol{\Sigma}_{\alpha_o}^{-1}= \frac{1}{\sigma_{\epsilon}^2}
+% \begin{bmatrix}
+% \langle\psi_1,\psi_1\rangle & \langle\psi_1,\psi_2\rangle & \cdots & \langle\psi_1,\psi_m\rangle \\
+% \langle\psi_2,\psi_1\rangle & \langle\psi_2,\psi_2\rangle & \cdots & \langle\psi_2,\psi_m\rangle \\
+% \vdots & \vdots & \ddots & \vdots \\
+% \langle\psi_m,\psi_1\rangle & \langle\psi_m,\psi_2\rangle & \cdots & \langle\psi_m,\psi_m\rangle
+% \end{bmatrix}\\ 
+% \end{split}
+% \end{equation}
+
+% This is the inverse of the covariance matrix, so its entries are not the variances themselves. The nonzero off diagonal entries show that the components of $\boldsymbol{\alpha}_o$ are correlated. To find the variances of $\boldsymbol{\alpha}_o$ along the directions in which it is uncorrelated, we eliminate the off diagonal entries of $\boldsymbol{\Sigma}_{\alpha_o}^{-1}$ by applying eigen decomposition. A minimal conceptual explanation of eigen decomposition is given below and further details can be found in \cite[p.~190]{strang2012linear}.
+
+\begin{mdframed}[
+    frametitle={\colorbox{gray!15}{\strut ~Preliminaries~}}, % Shaded box fits text exactly
+    frametitleaboveskip=0pt,
+    frametitlebelowskip=5pt,
+    innertopmargin=5pt
+]
+    \textbf{Eigenvalues and eigenvectors:} Let $\boldsymbol{\Psi}$ is a $m \times m$ matrix. The problem is to find those special vectors $\textbf{x} \in \mathbb{R}^m$ on which $\boldsymbol{\Psi}$ acts like a simple multiplier, i.e., $\boldsymbol{\Psi}\textbf{x}$ is a scaled version of $\textbf{x}$ and points in the same direction as $\textbf{x}$. Mathematically, we can write,
+
+    \begin{equation}
+        \boldsymbol{\Psi}\textbf{x} = \lambda\textbf{x}
+    \end{equation}
+
+    These special vectors which does not change direction after getting multiplied by $\boldsymbol{\Psi}$ are called eigenvectors and $\lambda$ is called an eigenvalue. Notice that for every value of $\lambda$ the vector $\textbf{x} = 0$ satisfies the above equation but the vector $\textbf{x} = 0$ has no use. Thus we are only interested in those eigenvalues $\lambda$ for which there are nonzero eigenvectors $\textbf{x}$. The technique is to find the eigenvalues first by re-writing the equation as 
+    \begin{equation}
+        (\boldsymbol{\Psi}- \lambda I)\textbf{x} = 0
+        \label{eqn:shifted_psi}
+    \end{equation}
+    The eigenvectors of $\boldsymbol{\Psi}$ are the same as the null vectors of $(\boldsymbol{\Psi}- \lambda I)$. We know from previous discussion that null vector exists when a matrix is singular (r < m). Equation \ref{eqn:shifted_psi} tells us, if $\boldsymbol{\Psi}$ is shifted by various multiples of $\textbf{I}$ then the value of $\lambda$ that makes the shifted $\boldsymbol{\Psi}$ singular reveals the eigenvalues and eigenvectors. The null space of $(\boldsymbol{\Psi}- \lambda I)$ comprises of the eigenvectors corresponding to $\lambda$ and this null space forms the eigen space of $\boldsymbol{\Psi}$.
+
+    \textbf{Eigen decomposition:} Let the matrix $\boldsymbol{\Psi}$ has $m$ linearly independent eigenvectors. If we chose these eigenvectors as the columns of a matrix $S$ and compute $\boldsymbol{\Psi}\textbf{S}$ column by column then $\boldsymbol{\Psi}$ splits into $\textbf{S}$ times $\Lambda$ the eigen value matrix.
+
+\begin{equation}
+\begin{split}
+&\boldsymbol{\Psi} \begin{bmatrix}
+\vert & & \vert \\
+\mathbf{x}_1& \cdots & \mathbf{x}_m \\
+\vert & &\vert
+\end{bmatrix} = 
+\begin{bmatrix}
+\vert &  & \vert \\
+\boldsymbol{\Psi}\mathbf{x}_1 &  \cdots & \boldsymbol{\Psi}\mathbf{x}_m \\
+\vert &  &  \vert
+\end{bmatrix} \\ &= 
+\begin{bmatrix}
+\vert & & \vert \\
+\lambda_1\mathbf{x}_1&  \cdots & \lambda_m\mathbf{x}_m \\
+\vert &  & \vert 
+\end{bmatrix}=\begin{bmatrix}
+\vert & & \vert \\
+\mathbf{x}_1& \cdots & \mathbf{x}_m \\
+\vert & &\vert
+\end{bmatrix}\begin{bmatrix}
+{\lambda_1} &  &  \\
+  & \ddots & \\
+  &  & {\lambda_m}
+\end{bmatrix}
+\end{split}
+\end{equation}
+
+The matrix $\textbf{S}$ is invertible since we assumed the eigenvectors are linearly independent. We can write,
+
+\begin{equation}
+\boldsymbol{\Psi}\textbf{S} = \textbf{S}\Lambda 
+\qquad
+\textbf{S}^{-1}\boldsymbol{\Psi}\textbf{S} = \Lambda 
+\qquad
+\boldsymbol{\Psi} = \textbf{S}\Lambda\textbf{S}^{-1}
+\end{equation}
+
+Eigen decomposition is only applicable for square matrix. For rectangular matrix, we apply singular value decomposition.
+
+\end{mdframed}
+
+Now lets get back to our discussion on eigen decomposition of inverse covariance matrix $\boldsymbol{\Sigma}_{\alpha_o}^{-1} = \frac{1}{\sigma_{\epsilon}^2} \boldsymbol{\Sigma}_{\Psi}$. The Gram matrix is symmetric, i.e., $\boldsymbol{\Sigma}_{\Psi} = \boldsymbol{\Sigma}_{\Psi}^T$. The eigenvalues $\lambda$ of a symmetric matrix are real numbers and the eigenvectors (denoted $\textbf{q}$) are orthogonal \cite[p.~44]{strang2019linear}. Since $\boldsymbol{\Psi}$ has full column rank, the eigenvalues of $\boldsymbol{\Sigma}_{\Psi}$ are also positive. We further rescale these eigenvectors to be unit vectors by dividing their lengths. The eigenvector matrix formed by these eigenvectors $\textbf{q}$, denoted $\textbf{Q}$ is an orthonormal matrix. Thus the eigen decomposition of $\frac{1}{\sigma_{\epsilon}^2} \boldsymbol{\Sigma}_{\Psi}$ then produces the following eigenvalue matrix,
+
+
+\begin{equation}
+    \frac{1}{\sigma_{\epsilon}^2}\textbf{Q}^T\boldsymbol{\Sigma}_{\Psi}\textbf{Q}= \frac{1}{\sigma_{\epsilon}^2}\Lambda
+    \label{eqn:eigen_dec}
+\end{equation}
+
+Where we used the property $\textbf{Q}^{-1} = \textbf{Q}^T$ of orthonormal matrix \cite[p.~126]{strang2012linear}. The columns of $\textbf{Q}$ are the $m$ orthonormal eigenvectors of $\boldsymbol{\Sigma}_{\Psi}$ and the diagonal of $\Lambda$ contains the corresponding eigenvalues $\lambda_1, \dots, \lambda_m$. In matrix form we write,
+
+\begin{equation}
+\frac{1}{\sigma_{\epsilon}^2}\begin{bmatrix}
+\text{---} & \mathbf{q}_1^T & \text{---} \\
+\text{---} & \mathbf{q}_2^T & \text{---} \\
+ & \vdots & \\
+\text{---} & \mathbf{q}_m^T & \text{---} 
+\end{bmatrix} \boldsymbol{\Sigma}_{\Psi}
+ \begin{bmatrix}
+\vert & \vert & & \vert \\
+\mathbf{q}_1 & \mathbf{q}_2 & \cdots & \mathbf{q}_m \\
+\vert & \vert & & \vert
+\end{bmatrix}= \begin{bmatrix}
+\dfrac{\lambda_1}{\sigma_\epsilon^2}  & \cdots & 0 \\
+\vdots  & \ddots & \vdots \\
+0  & \cdots & \dfrac{\lambda_m}{\sigma_\epsilon^2}
+\end{bmatrix}
+\end{equation}
+
+Eigen decomposition diagonalizes the matrix $\boldsymbol{\Sigma}_{\Psi}$ to
+$\Lambda$, so the off diagonal entries are eliminated. The variance of
+$\boldsymbol{\alpha}_o$ along the eigenvector $\textbf{q}_i$ is
+$\sigma_{\epsilon}^2/\lambda_i$, so a larger eigenvalue means a smaller variance.
+The eigenvectors are orthogonal to each other, i.e.,
+$\textbf{q}_1^T\textbf{q}_2 = 0$ and form the basis vectors of the eigen space.
+For the matrix $\boldsymbol{\Psi}_{3 \times 2}$, the Gram matrix
+$\boldsymbol{\Sigma}_{\Psi}$ has two unique eigenvalues $\lambda_1 = 15$ and
+$\lambda_2 = 5$. Multiplying by $\frac{1}{\sigma_{\epsilon}^2}$ and applying
+eigen decomposition we get,
+
+\begin{equation}
+\frac{1}{\sigma_{\epsilon}^2}
+\underbrace{\scriptsize\begin{bmatrix} \scriptsize 0.9487 & 0.3162 \\ 0.3162 & -0.9487 \end{bmatrix}}_{Q^T}
+\underbrace{\scriptsize\begin{bmatrix}
+        14 & 3\\
+        3 & 6
+    \end{bmatrix}}_{\boldsymbol{\Sigma}_{\Psi}}
+\underbrace{\scriptsize\begin{bmatrix} 0.9487 & 0.3162\\ 0.3162 & -0.9487 \end{bmatrix}}_{Q}
+=\underbrace{\scriptsize\begin{bmatrix}
+\dfrac{15}{\sigma_\epsilon^2} & 0 \\
+0 & \dfrac{5}{\sigma_\epsilon^2}
+\end{bmatrix}}_{\frac{1}{\sigma_{\epsilon}^2}\Lambda}
+\end{equation}
+
+The variances of $\boldsymbol{\alpha}_o$ along $\textbf{q}_1$ and $\textbf{q}_2$
+are therefore $\sigma_{\epsilon}^2/15$ and $\sigma_{\epsilon}^2/5$, and the off
+diagonal entries are eliminated. Geometrically, the axes of the ellipse in the contour plot lie along the eigenvectors of $\boldsymbol{\Sigma}_{\Psi}$. The major axis lies along $\textbf{q}_2$, which has the smaller
+eigenvalue and hence the larger variance, and the minor axis lies along $\textbf{q}_1$. Using
+the eigenvectors as coordinate axes rotates the $\alpha_1$ and $\alpha_2$ axes to align with
+the axes of the ellipse. In these new coordinates the ellipse is no longer tilted and the
+components of $\boldsymbol{\alpha}_o$ are uncorrelated (see figure \ref{fig:ellipses}). We now show this mathematically.
+
+\begin{figure}[!htb]
+    \centering
+    \begin{subfigure}[b]{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/tilted_ellipse.pdf}
+        \caption{}
+        \label{fig:sub1}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.40\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/eig_ellipse.pdf}
+        \caption{}
+        \label{fig:sub2}
+    \end{subfigure}
+    \caption[Constant-density ellipse of $\boldsymbol{\alpha}_o$ in the original and eigenvector coordinates]{Constant-density
+ellipse of $\boldsymbol{\alpha}_o$, defined by $(\boldsymbol{\alpha}_o -
+\boldsymbol{\mu}_{\alpha_o})^T\boldsymbol{\Sigma}_{\alpha_o}^{-1}(\boldsymbol{\alpha}_o -
+\boldsymbol{\mu}_{\alpha_o}) = c$, with the mean shifted to the origin. Each dot is the estimate
+from one dataset. (a) In the original coordinates the ellipse is tilted, because $\alpha_1$ and
+$\alpha_2$ are correlated. Its axes lie along the eigenvectors $\mathbf{q}_1$ and $\mathbf{q}_2$
+of $\boldsymbol{\Sigma}_{\Psi}$. (b) In the eigenvector coordinates $\mathbf{z} =
+(\boldsymbol{\alpha}_o - \boldsymbol{\mu}_{\alpha_o})^T\mathbf{Q}$ the ellipse is aligned with
+the axes, so $z_1$ and $z_2$ are uncorrelated. The semi-axis lengths
+$\sqrt{\sigma_{\epsilon}^2 c/\lambda_i}$ are the same in both panels, and the smaller eigenvalue
+$\lambda_2 = 5$ gives the longer axis.}
+    \label{fig:ellipses}
+\end{figure}
+
+The expression in \ref{eqn:eigen_dec} can also be written as $\frac{1}{\sigma_{\epsilon}^2}\boldsymbol{\Sigma}_{\Psi} = \frac{1}{\sigma_{\epsilon}^2}\textbf{Q}\Lambda\textbf{Q}^T$. Multiplying the vector $\boldsymbol{\alpha}_o = [\alpha_1 \,\, \alpha_2]^T$ on both sides of $\frac{1}{\sigma_{\epsilon}^2}\boldsymbol{\Sigma}_{\Psi}$, we get the quadratic form representing the Gaussian surface, 
+
+\begin{equation}
+\boldsymbol{\alpha}_o^T \frac{1}{\sigma_{\epsilon}^2}\boldsymbol{\Sigma}_{\Psi} \boldsymbol{\alpha}_o = \frac{1}{\sigma_{\epsilon}^2}(\boldsymbol{\alpha}_o^T\textbf{Q})\Lambda(\textbf{Q}^T\boldsymbol{\alpha}_o)
+\label{eqn:eign_decom1}
+\end{equation}
+
+For our matrix $\boldsymbol{\Psi}_{3 \times 2}$, equation \ref{eqn:eign_decom1} becomes the following quadratic expression,
+
+\begin{equation}
+    \frac{1}{\sigma_{\epsilon}^2}(14 \alpha_1^2+6\alpha_1\alpha_2 + 6 \alpha_2^2) = \frac{1}{\sigma_{\epsilon}^2}\textbf{z}\Lambda\textbf{z}^T
+    \label{eqn:eigen_decom2}
+\end{equation}
+
+Setting the quadratic form on the left side of equation \ref{eqn:eigen_decom2} equal to a positive constant expresses an ellipse \cite[p.~254]{strang2012linear} \cite[p.~50]{strang2019linear}. The cross term $6\alpha_1\alpha_2$ is exactly what tilts the ellipse. We express the quadratic form in terms of sum of squares using the eigenvalues and eigenvectors \cite[p.~51]{strang2019linear}. The sum of square form reveals the equation of the ellipse in $\alpha_1$, $\alpha_2$ coordinates as
+
+\begin{equation}
+   \frac{1}{\sigma_{\epsilon}^2} (14 \alpha_1^2+6\alpha_1\alpha_2 + 6 \alpha_2^2) = \frac{15}{\sigma_{\epsilon}^2} \Big(\frac{3 \alpha_1 + \alpha_2}{\sqrt{10}}\Big)^2 + \frac{5}{\sigma_{\epsilon}^2} \Big(\frac{\alpha_1 - 3\alpha_2}{\sqrt{10}}\Big)^2
+   \label{eqn:sum_of_squares}
+\end{equation}
+
+The coefficients $15$ and $5$ comes from the eigenvalue matrix $\Lambda$ and we see the eigenvectors $\textbf{q}_1 = \frac{1}{\sqrt{10}}[3, \, 1]^T$ and $\textbf{q}_2 = \frac{1}{\sqrt{10}}[1,\, -3]^T$ corresponding to the eigenvalues $\lambda_1$ and $\lambda_2$ inside the square terms. The axes of the tilted ellipse points along these eigenvectors of $\boldsymbol{\Sigma}_{\Psi}$. On the right hand side, assuming $\textbf{z} = \boldsymbol{\alpha}_o^T\textbf{Q}$, we get,
+
+\begin{equation}
+        \frac{1}{\sigma_{\epsilon}^2}\textbf{z}\Lambda\textbf{z}^T = \frac{15}{\sigma_{\epsilon}^2}z_1^2+\frac{5}{\sigma_{\epsilon}^2}z_2^2; \qquad \textbf{z} = \begin{bmatrix}
+        z_1\, z_2
+    \end{bmatrix}
+    \label{eqn:RHS}
+\end{equation}
+
+Comparing equations \ref{eqn:sum_of_squares} and \ref{eqn:RHS}, we see $z_1 = \boldsymbol{\alpha}_o^T\textbf{q}_1 = \frac{3 \alpha_1  + \alpha_2}{\sqrt{10}}$ and $z_2 = \boldsymbol{\alpha}_o^T\textbf{q}_2 = \frac{\alpha_1 - 3\alpha_2}{\sqrt{10}}$. Since $\textbf{q}_1$ and $\textbf{q}_2$ are unit vectors, the dot product $z_1$ tells us how far $\boldsymbol{\alpha}_o$ extends along the direction of $\textbf{q}_1$, and $z_2$ how far it extends along the direction of $\textbf{q}_2$. In other words, $z_1$ and $z_2$ are the projections or coordinates of $\boldsymbol{\alpha}_o$ along the eigenvectors.
+
+\begin{mdframed}[
+    frametitle={\colorbox{gray!15}{\strut ~Preliminaries~}},
+    frametitleaboveskip=0pt,
+    frametitlebelowskip=5pt,
+    innertopmargin=5pt
+]
+   \textbf{Equation of an ellipse:} The equation of an ellipse centered at the origin, with its major and minor axes aligned with the coordinate axes $(x,y)$, is given by,
+
+\begin{equation}
+    \frac{x^2}{a^2}+\frac{y^2}{b^2} = 1
+    \label{eqn:ellipse_eqn}
+\end{equation}
+
+where $a$ and $b$ are the semi-axis lengths, i.e., how far the ellipse extends along the $x$ and $y$ directions respectively.
+\end{mdframed}
+
+
+% Comparing equation \ref{eqn:sum_of_squares} and \ref{eqn:RHS}, we see $z_1 = \frac{3 \alpha_1 + \alpha_2}{\sqrt{10}}$ and $z_2 = \frac{\alpha_1 - 3\alpha_2}{\sqrt{10}}$. Thus $z_1$ and $z_2$ are the projections of $\boldsymbol{\alpha}_o$ along the eigenvectors $\textbf{q}_1$ and $\textbf{q}_2$, when it gets multiplied by the orthonormal matrix $\textbf{Q}$. The dot product $z_1$ between $\boldsymbol{\alpha}_o$ and $\textbf{q}_1$ tells us how far $\boldsymbol{\alpha}_o$ extends along the direction of $\textbf{q}_1$. Similarly, the dot product $z_2$ between $\boldsymbol{\alpha}_o$ and $\textbf{q}_2$ tells us how far $\boldsymbol{\alpha}_o$ extends along the direction of $\textbf{q}_2$. 
+
+% \begin{mdframed}[
+%     frametitle={\colorbox{gray!15}{\strut ~Preliminaries~}}, % Shaded box fits text exactly
+%     frametitleaboveskip=0pt,
+%     frametitlebelowskip=5pt,
+%     innertopmargin=5pt
+% ]
+%    \textbf{ General equation of an ellipse:} The general equation of an ellipse centered at the origin, with the major and minor axes aligned to the coordinate axes $(x,y)$ is given by,
+
+% \begin{equation}
+%     \frac{x^2}{a^2}+\frac{y^2}{b^2} = 1
+%     \label{eqn:ellipse_eqn}
+% \end{equation}
+
+% where $a$ and $b$ are the semi axis lengths i.e., how far the ellipse extends along the $x$ and $y$ directions respectively. 
+% \end{mdframed}
+
+Setting the right side of equation \ref{eqn:RHS} to some height $c$, and comparing with equation \ref{eqn:ellipse_eqn}, we see that $a = \sqrt{\frac{\sigma_{\epsilon}^2c}{15}}$ and $b = \sqrt{\frac{\sigma_{\epsilon}^2c}{5}}$. Each value of $c$ corresponds to one contour, and a larger $c$ means a larger ellipse and a lower density. Since $a<b$, the minor axis lies along the $z_1$ direction and the major axis along the $z_2$ direction. Figure \ref{fig:ellipses}(a) shows the tilted ellipse from equation \ref{eqn:sum_of_squares} where the minor and major axis are along the direction of the eigenvectors $\textbf{q}_1$ and $\textbf{q}_2$. In figure \ref{fig:ellipses}(b), we see the $\alpha_1$, $\alpha_2$ coordinate axes has rotated to align with the eigenvectors by projecting $\boldsymbol{\alpha}_o$. The covariance or tilt has been removed because of this alignment along the eigenvectors. This discussion shows that the larger eigenvalue $\lambda_1 = 15$ gives the shorter (minor) axis, and $\lambda_2 = 5$ gives the longer (major) axis. In general if we had $m$ eigenvalues and $m$ eigenvectors, then instead of an ellipse we would get an ellipsoid in $\mathbb{R}^m$ as \cite[p.~255]{strang2012linear},
+
+\begin{equation}
+    \sum_{i=1}^{m}\frac{z_i^2}{a_i^2}=c,\qquad a_i=\sqrt{\frac{\sigma_\epsilon^2c}{\lambda_i}},\quad i=1,\ldots,m
+    \label{eqn:ellipsoid_eqn}
+\end{equation}
+
+
+%Multiplying with orthonormal $\textbf{Q}$, $\boldsymbol{\alpha}_o$ gets projected along the eigenvectors and $z_1$ and $z_2$ of $\textbf{z}$ are the projections.
+% \begin{equation}
+%     \textbf{z} = \begin{bmatrix}
+%         z_1 \\z_2
+%     \end{bmatrix} =\textbf{Q}^T\boldsymbol{\alpha}_o 
+% =\begin{bmatrix} -0.9487 & -0.3162\\ 0.3162 & -0.9487 \end{bmatrix}\begin{bmatrix}
+%         \alpha_1 \\\alpha_2
+%     \end{bmatrix} = \begin{bmatrix}
+%     -0.9487 \alpha_1-0.3162 \alpha_2\\
+%     0.3162\alpha_1-0.9487\alpha_2
+% \end{bmatrix}
+% \end{equation}
+
+% $z_1$ and $z_2$ are formed by projecting $\boldsymbol{\alpha}_o$ onto the first and second row of $\textbf{Q}^T$ respectively. Since eigenvectors are unit vectors, 
+
+
+% Replacing $z_1$ and $z_2$ on the right hand side of equation \ref{eqn:eigen_decom2} and manipulating gives us the ellipse with no cross term,
+% \begin{equation}
+% \begin{split}
+%     &RHS= \frac{(-0.9487 \alpha_1+0.3162 \alpha_2)^2}{a^2} + \frac{(-0.3162\alpha_1-0.9487\alpha_2)^2}{b^2} \\
+%     &\qquad a = \frac{\sqrt{15c}}{\sigma_{\epsilon}}, b = \frac{\sqrt{5c}}{\sigma_{\epsilon}}
+% \end{split}
+% \end{equation}
+% Comparing with the standard ellipse equation, this is a tilted ellipse whose axes point along the eigenvectors of $\boldsymbol{\Sigma}^{-1}$ and the coefficient $-\frac{3 \sigma_{\epsilon}^2}{75}$ of $\alpha_1\alpha_2$ is the covariance term. The semi axis length along $\textbf{q}_1$ and $\textbf{q}_2$ are $\frac{\sqrt{15c}}{\sigma_{\epsilon}}$
+% and $\frac{\sqrt{5c}}{\sigma_{\epsilon}}$
+% , respectively. Manipulating the right side gives us the rotated ellipse whose axes are along the eigenvectors of $\Lambda^{-1}$ in the $z_1$ and $z_2$ space with no cross term, 
+
+% \subsection{Variance of $\boldsymbol{\alpha}_{o}$ when $\boldsymbol{\Psi}$ is not full column rank}
+% \label{sec:opt_alpha_rank_deficient}
+
+% When the design matrix is full column rank $(m=r)$, the previous section showed the variance of the components of the optimal parameter vector $\boldsymbol{\alpha}_o$ are bounded by the ellipse of finite semi-axis. Linearly dependent column vectors make $\boldsymbol{\Psi}$ a singular matrix. Singular or rank deficient matrix $\boldsymbol{\Psi}$ has non trivial null space and we get infinitely many solutions, if it has one \cite[p.~50]{strang2012linear}. For a rank deficient matrix, section \ref{sec:rank_deficient} showed that the pseudoinverse $\boldsymbol{\Psi}^{+}$ always produces the minimum norm solution 
+% of $\boldsymbol{\alpha}_o$ in the row space using singular value decomposition. Lets make $\boldsymbol{\Psi}_{3 \times 2}$ singular by including a dependent column vector but keeping the samples $n=3$ fixed. $\boldsymbol{\Psi}_{3 \times 2}$ becomes,
+
+% \begin{equation}
+%     \boldsymbol{\Psi}_{3 \times 3} = \begin{bmatrix}
+%         1 & 2 & 1.5\\
+%         3 & 1 & 2\\
+%         2 & -1& 0.5
+%     \end{bmatrix}
+% \end{equation}
+
+% The third column vector is a linear combination of the first two independent column vectors $\psi_3 = 0.5 \psi_1 + 0.5 \psi_2$. The rank of this matrix is still $2$, i.e., the column space remained same as a two dimensional plane living in $\mathbb{R}^3$. However, the matrix $\boldsymbol{\Psi}_{3 \times 3}$ has now a one dimensional $(m-r)$ null space spanned by $ \boldsymbol{\alpha}_{null} = \begin{bmatrix}
+%         0.5 \,\,
+%         0.5\,\,
+%         -1
+% \end{bmatrix}^T$. For this matrix, the optimal parameter vector $\boldsymbol{\alpha}_o$ has three components $\alpha_1$, $\alpha_2$ and $\alpha_3$ but only two components can be determined from the data. $\alpha_3$ is the component along the null vector. Among the equally valid infinite solutions along the null vector the pseudoinverse $\boldsymbol{\Psi}^{+}$ choose the minimum norm solution, i.e., the component(s) orthogonal to null space satisfying $\boldsymbol{\alpha}_{null}^T \boldsymbol{\alpha}_o=0$
+% \begin{equation}
+% \begin{split}
+%     &\boldsymbol{\alpha}_{null}^T \boldsymbol{\alpha}_o = 0.5 \alpha_1 + 0.5 \alpha_2 - \alpha_3 = 0\\
+%     &\alpha_3 = 0.5 \alpha_1 + 0.5 \alpha_2
+% \end{split}
+% \end{equation}
+% The minimum norm solution forces $\alpha_3$ to obey the same linear relationship, with the same weights, that the dependent column satisfies. Let us now see geometrically what happens to the level sets of the joint distribution of $\alpha_1$, $\alpha_2$ and $\alpha_3$. The matrix $\boldsymbol{\Sigma}_\Psi$ is now singular, with eigenvalues $\lambda_1 = 21.1912$, $\lambda_2 = 5.3088$ and $\lambda_3 = 0$. The eigenvectors $\mathbf{q}_1$ and $\mathbf{q}_2$ span the row space, while $\mathbf{q}_3 = \boldsymbol{\alpha}_{null}/\|\boldsymbol{\alpha}_{null}\|$
+% lies along the null vector (figure~\ref{fig:elongated_ellipses}(a)). We know from equation \ref{eqn:ellipsoid_eqn} the semi-axis along $\mathbf{q}_i$ is $a_i = \sqrt{\sigma_\epsilon^2 c/\lambda_i}$, so $a_1$ and $a_2$ along $\mathbf{q}_1$ and $\mathbf{q}_2$ are finite, but $\lambda_3 = 0$ makes $a_3$ infinite. The level set is therefore no longer an ellipsoid but an infinite elliptic cylinder along $\mathbf{q}_3$, whose cross-section in the row space is an ellipse. Every point on the cylinder's axis fits the data equally well: the data carry no information about the component of $\boldsymbol{\alpha}_o$ along $\mathbf{q}_3$. In the eigen-coordinates
+% $\mathbf{z} = \mathbf{Q}^T\boldsymbol{\alpha}_o$ only $z_1$ and $z_2$ are constrained, while $z_3$ is free (figure~\ref{fig:elongated_ellipses}(b)).
+% The pseudoinverse removes this freedom by setting $z_3 = 0$. Its estimate therefore has covariance $\sigma_\epsilon^2\boldsymbol{\Sigma}_\Psi^{+}$, with variances $\sigma_\epsilon^2c/\lambda_1$ and $\sigma_\epsilon^2c/\lambda_2$ along $\mathbf{q}_1$ and $\mathbf{q}_2$ and zero variance along $\mathbf{q}_3$. In general, a design matrix with $m$ columns and rank $r$ gives $\boldsymbol{\Sigma}_\Psi$ exactly $(m-r)$ zero eigenvalues, and hence $(m-r)$ directions along which the parameters cannot be identified from the data. If $\boldsymbol{\Psi}$ is instead ill-conditioned (nearly rank deficient), the smallest eigenvalue is close to, but not exactly, zero. The corresponding axis is then very long but finite, so the variance of $\boldsymbol{\alpha}_o$ along that eigenvector is very large and the estimate becomes highly sensitive to noise.
+
+
+% % The minimum norm solution forces $\alpha_3$ to obey the same linear relationship with the same weights that the dependent column satisfies. Let's see geometrically what happens to the axis of the ellipse formed by the components $\alpha_1$, $\alpha_2$ and $\alpha_3$ of $\boldsymbol{\alpha}_o$. For three components equation \ref{eqn:2d_pdf} produces a PDF of three dimensional joint distribution which can not be visualized but if we slice the distribution at different heights we get ellipsoids where the quadratic term is constant. An ellipsoid for the components of $\boldsymbol{\alpha}_o$ is shown in the row space for a particular height $c$ in figure \ref{fig:elongated_ellipses}(a). The covariance matrix of $\alpha_1$, $\alpha_2$ and $\alpha_3$ is now singular and gives us three eigenvalues of $\lambda_1 =21.1912$, $\lambda_2 =5.3088$, and $\lambda_3 =0$. The eigenvectors $\textbf{q}_1$ and $\textbf{q}_2$ corresponding to the largest and second largest eigenvalue are in the row space but the eigenvector $\textbf{q}_3$ corresponding to the eigenvalue $0$ is along the null vector shown (figure \ref{fig:elongated_ellipses}(a)). We can measure the length of the $i$'th semi-axes of the ellipsoid using $a_i=\sqrt{\frac{\sigma_\epsilon^2c}{\lambda_i}}$ from equation \ref{eqn:ellipsoid_eqn} along these eigenvectors. The two shorter axis of the ellipsoid are along the eigenvectors $\textbf{q}_1$ and $\textbf{q}_2$ but the longest axis is along the eigenvector $\textbf{q}_3$. The $\lambda_3 = 0$ eigenvalue leads to an infinite length axis of the ellipsoid along $\textbf{q}_3$. Therefore the ellipse is finite along $\textbf{q}_1$ and $\textbf{q}_2$ but infinite along $\textbf{q}_3$. In eigen space we see the eigenvector $\textbf{q}_3$ has removed. Therefore, a singular matrix of rank $r$ produce $(m-r)$ $0$ eigenvalues exploding the variance of the components along the direction of the corresponding eigenvectors. However, if a matrix is ill-conditioned, meaning it is nearly singular then instead of a $0$ eigenvalue we get nearly $0$ eigenvalue that produce large components of $\boldsymbol{\alpha}_o$ following equation \ref{eqn:ellipsoid_eqn}.
+
+
+% \begin{figure}[!htb]
+%     \centering
+%     \begin{subfigure}[b]{0.45\textwidth}
+%         \centering
+%         \includegraphics[width=\textwidth]{images/elongated_ellipse.pdf}
+%         \caption{}
+%         \label{fig:sub1}
+%     \end{subfigure}
+%     \begin{subfigure}[b]{0.40\textwidth}
+%         \centering
+%         \includegraphics[width=\textwidth]{images/elongated_eig-ellipse.pdf}
+%         \caption{}
+%         \label{fig:sub2}
+%     \end{subfigure}
+%     \caption[Level set for a rank deficient $\boldsymbol{\Psi}$]{Level set of the quadratic form in
+% equation \ref{eqn:cylinder} when $\boldsymbol{\Psi}$ is rank deficient. (a) In the original
+% coordinates $(\alpha_1, \alpha_2, \alpha_3)$ the level set is an elliptic cylinder that extends
+% to infinity along the null space direction $\mathbf{q}_3$, because $\lambda_3 = 0$. The gray plane
+% is the row space, spanned by $\mathbf{q}_1$ and $\mathbf{q}_2$. Each dot is the minimum norm
+% estimate from one dataset, and all of them lie in this plane. (b) Cross-section of the cylinder in
+% the row space, in the eigenvector coordinates $z_1$ and $z_2$. Its semi-axis lengths are
+% $\sqrt{\sigma_{\epsilon}^2 c/\lambda_1}$ and $\sqrt{\sigma_{\epsilon}^2 c/\lambda_2}$.}
+%     \label{fig:elongated_ellipses}
+% \end{figure}
+
+
+\subsection{Variance of $\boldsymbol{\alpha}_{o}$ when $\boldsymbol{\Psi}$ is rank deficient}
+\label{sec:opt_alpha_rank_deficient}
+
+When the design matrix has full column rank $(m=r)$, the previous section showed that the constant-density contours of $\boldsymbol{\alpha}_o$ are ellipses with finite semi-axes. When the columns of $\boldsymbol{\Psi}$ are linearly dependent, $\boldsymbol{\Psi}$ is rank deficient. It then has a nontrivial null space, and the least-squares problem has infinitely many solutions \cite[p.~50]{strang2012linear}. Section \ref{sec:rank_deficient} showed that the pseudoinverse $\boldsymbol{\Psi}^{+}$ always gives the minimum norm solution, which lies in the row space. Let us make the matrix rank deficient by adding a dependent column to $\boldsymbol{\Psi}_{3 \times 2}$, keeping the number of samples $n=3$ fixed,
+
+\begin{equation}
+    \boldsymbol{\Psi}_{3 \times 3} = \begin{bmatrix}
+        1 & 2 & 1.5\\
+        3 & 1 & 2\\
+        2 & -1 & 0.5
+    \end{bmatrix}
+\end{equation}
+
+The third column is a linear combination of the first two independent columns, $\boldsymbol{\psi}_3 = 0.5 \boldsymbol{\psi}_1 + 0.5 \boldsymbol{\psi}_2$. The rank of this matrix is still $2$, and the column space is the same two-dimensional plane in $\mathbb{R}^3$. However, $\boldsymbol{\Psi}_{3 \times 3}$ now has a one-dimensional $(m-r=1)$ null space spanned by $\mathbf{n} = \begin{bmatrix} 0.5 & 0.5 & -1 \end{bmatrix}^T$. The optimal parameter vector $\boldsymbol{\alpha}_o$ has three components $\alpha_1$, $\alpha_2$ and $\alpha_3$, but the data determine only its part in the two-dimensional row space. The part along $\mathbf{n}$ cannot be determined. Among the infinitely many equally good solutions, the pseudoinverse chooses the one with minimum norm, which is orthogonal to the null space,
+
+\begin{equation}
+\begin{split}
+    &\mathbf{n}^T \boldsymbol{\alpha}_o = 0.5 \alpha_1 + 0.5 \alpha_2 - \alpha_3 = 0\\
+    &\alpha_3 = 0.5 \alpha_1 + 0.5 \alpha_2
+\end{split}
+\end{equation}
+
+The minimum norm solution forces $\alpha_3$ to obey the same linear relationship, with the same weights, that the dependent column satisfies.
+
+\begin{figure}[!htb]
+    \centering
+    \begin{subfigure}[b]{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/elongated_ellipse.pdf}
+        \caption{}
+        \label{fig:sub1}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.40\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/elongated_eig-ellipse.pdf}
+        \caption{}
+        \label{fig:sub2}
+    \end{subfigure}
+    \caption[Level set for a rank deficient $\boldsymbol{\Psi}$]{Level set of the quadratic form in
+equation \ref{eqn:cylinder} when $\boldsymbol{\Psi}$ is rank deficient. (a) In the original
+coordinates $(\alpha_1, \alpha_2, \alpha_3)$ the level set is an elliptic cylinder that extends
+to infinity along the null space direction $\mathbf{q}_3$, because $\lambda_3 = 0$. The gray plane
+is the row space, spanned by $\mathbf{q}_1$ and $\mathbf{q}_2$. Each dot is the minimum norm
+estimate from one dataset, and all of them lie in this plane. (b) Cross-section of the cylinder in
+the row space, in the eigenvector coordinates $z_1$ and $z_2$. Its semi-axis lengths are
+$\sqrt{\sigma_{\epsilon}^2 c/\lambda_1}$ and $\sqrt{\sigma_{\epsilon}^2 c/\lambda_2}$.}
+    \label{fig:elongated_ellipses}
+\end{figure}
+
+Let us now see geometrically what happens to the ellipse. The Gram matrix $\boldsymbol{\Sigma}_\Psi$ is now singular, with eigenvalues $\lambda_1 = 21.1912$, $\lambda_2 = 5.3088$ and $\lambda_3 = 0$. Since it has no inverse, the density in equation \ref{eqn:2d_pdf} does not exist for all three components together. We can still study the level sets of its quadratic form,
+
+\begin{equation}
+    \frac{1}{\sigma_\epsilon^2}(\boldsymbol{\alpha} - \boldsymbol{\mu}_{\alpha_o})^T\boldsymbol{\Sigma}_\Psi(\boldsymbol{\alpha} - \boldsymbol{\mu}_{\alpha_o}) = c
+    \label{eqn:cylinder}
+\end{equation}
+
+where $\boldsymbol{\alpha}$ is any point in $\mathbb{R}^3$ and $\boldsymbol{\mu}_{\alpha_o}$ is the mean of the minimum norm solution. The eigenvectors $\mathbf{q}_1$ and $\mathbf{q}_2$ span the row space, while $\mathbf{q}_3 = \mathbf{n}/\|\mathbf{n}\|$ lies along the null space (figure~\ref{fig:elongated_ellipses}(a)). From equation \ref{eqn:ellipsoid_eqn}, the semi-axis along $\mathbf{q}_i$ is $a_i = \sqrt{\sigma_\epsilon^2 c/\lambda_i}$, so $a_1$ and $a_2$ are finite, but $a_3$ grows without bound as $\lambda_3 \to 0$. The level set is therefore no longer an ellipsoid but an infinite elliptic cylinder along $\mathbf{q}_3$, whose cross-section in the row space is an ellipse. Moving along $\mathbf{q}_3$ does not change the prediction $\boldsymbol{\Psi}\boldsymbol{\alpha}$, so the data carry no information about the component along $\mathbf{q}_3$. In the eigenvector coordinates $\mathbf{z} = (\boldsymbol{\alpha} - \boldsymbol{\mu}_{\alpha_o})^T\mathbf{Q}$, only $z_1$ and $z_2$ are constrained, while $z_3$ is free. Figure~\ref{fig:elongated_ellipses}(b) shows the cross-section in $z_1$ and $z_2$. The pseudoinverse removes this freedom by choosing the solution with $z_3 = 0$. Its estimate has covariance $\sigma_\epsilon^2\boldsymbol{\Sigma}_\Psi^{+}$, with variances $\sigma_\epsilon^2/\lambda_1$ and $\sigma_\epsilon^2/\lambda_2$ along $\mathbf{q}_1$ and $\mathbf{q}_2$ and zero variance along $\mathbf{q}_3$. In general, a design matrix with $m$ columns and rank $r$ gives $\boldsymbol{\Sigma}_\Psi$ exactly $(m-r)$ zero eigenvalues, and hence $(m-r)$ directions along which the parameters cannot be identified from the data. If $\boldsymbol{\Psi}$ is instead ill-conditioned (nearly rank deficient), the smallest eigenvalue is very small compared with the largest, but not zero. The corresponding axis is then very long but finite, so the variance of $\boldsymbol{\alpha}_o$ along that eigenvector is very large and the estimate becomes highly sensitive to noise.
+
+
+\subsection{Ill-conditioned design matrix}
+
+Sections \ref{sec:opt_alpha_full_column_rank} and \ref{sec:opt_alpha_rank_deficient} showed variances of the components of the optimal parameter vector $\boldsymbol{\alpha}_o$ when the design matrix $\boldsymbol{\Psi}$ is full column rank and rank deficient, respectively. These are two distinct cases. In practice, the columns of $\boldsymbol{\Psi}$ might become nearly dependent, for example when two regressor are strongly correlated or when measurement noise breaks an exact linear relationship. Such a matrix is called \emph{ill-conditioned}. Theoretically it has full column rank, but the smallest eigenvalue of $\boldsymbol{\Sigma}_\Psi$ is very small compared to the largest, so the ellipsoid in the parameter space has a very long but finite axis (equation \ref{eqn:ellipsoid_eqn}). In the previous two extreme cases, we computed the matrix $\boldsymbol{\Sigma}_{\boldsymbol{\Psi}}=\boldsymbol{\Psi}^T\boldsymbol{\Psi}$ first and then applied eigen decomposition. For an ill-conditioned matrix this approach is numerically fragile. Moreover, eigen-decomposition of $\boldsymbol{\Sigma}_\Psi$ reveals only half of the geometry of the design matrix, because it produces only the parameter-space (row space and null space of $\boldsymbol{\Psi}$) directions $\mathbf{Q}$ and the associated eigenvalues $\lambda_i$, but it discards the directions in data space (column space and left null space of $\boldsymbol{\Psi}$). The matrix $\boldsymbol{\Psi}$ maps the parameter-space directions to the data space directions. Therefore, we need a decomposition technique that retains both sets of directions. This is known as Singular Value Decomposition (SVD) that generalizes eigen decomposition we studied in section \ref{sec:opt_alpha_full_column_rank}.
+
+
+% \begin{mdframed}
+%     \textbf{Singular value decomposition:} Matrices other than symmetric matrix produce complex eigenvalues or eigenvectors that are not orthogonal. Moreover, eigen decomposition is impossible for a matrix which is not square. Therefore, we need a decomposition technique that works for matrix of any size $m$ by $n$, square or rectangular. Singular value decomposition (SVD) solves all these shortcomings of eigen decomposition for any matrix $\boldsymbol{\Psi}$. SVD provides two sets of singular vectors, the $\textbf{u}$'s and the $\textbf{v}$'s. For a real matrix of size $n$ by $m$, the $m$ vectors $\textbf{v}_1, \cdots, \textbf{v}_m$ are orthogonal in $\mathbb{R}^m$ and called right singular vectors. The $n$ vectors $\textbf{u}_1, \cdots, \textbf{u}_n$ are orthogonal in $\mathbb{R}^n$ and called left singular vectors. We form the matrix $\textbf{V}$ from the right singular vectors and $\textbf{U}$ from the left singular vectors. Then we write SVD of $\boldsymbol{\Psi}$ as follows,
+
+%     \begin{equation}
+%     \begin{split}
+%         &\boldsymbol{\Psi}\textbf{V} = \textbf{U} \boldsymbol{\Sigma}\\
+%         &\boldsymbol{\Psi}\begin{bmatrix}
+% \vert & &\vert & & \vert \\
+% \mathbf{v}_1 &\cdots & \mathbf{v}_r & \cdots & \mathbf{v}_m \\
+% \vert & &\vert & & \vert
+% \end{bmatrix} = \begin{bmatrix}
+% \vert & &\vert & & \vert \\
+% \mathbf{u}_1 &\cdots & \mathbf{u}_r & \cdots & \mathbf{u}_n \\
+% \vert & &\vert & & \vert
+% \end{bmatrix} \begin{bmatrix}
+%   \sigma_1 & 0 & 0 & 0 \\
+%   0 & \ddots & 0 & 0 \\
+%   0 & 0 & \sigma_r & 0 \\
+%   0 & 0 & 0 & 0 \\
+% \end{bmatrix}
+%     \end{split}
+%     \end{equation}
+% If $\boldsymbol{\Psi}$ has rank $r$ then $m-r$ $v$'s are in the null space of $\boldsymbol{\Psi}$ and $n-r$ $u$'s are in the null space of $\boldsymbol{\Psi}^T$. The matrix $\boldsymbol{\Sigma}$ holds $r$ positive singular values $\sigma_1, \cdots, \sigma_r$ in descending order along the main diagonal. The rest of $\boldsymbol{\Sigma}$ is all $0$ from the null spaces of $\boldsymbol{\Psi}$ and $\boldsymbol{\Psi}^T$. The matrices $\textbf{V}$ and $\textbf{U}$ are square orthogonal matrices because the $m$ $v$'s and $n$ $u$'s are orthogonal column vectors. $\textbf{V}$ and $\textbf{U}$ are different because the matrix $\boldsymbol{\Psi}$ is not symmetric. Due to being orthogonal, we can write the famous expression of SVD as follows,
+
+% \begin{equation}
+%     \boldsymbol{\Psi} = \textbf{U}\boldsymbol{\Sigma}\textbf{V}^T
+% \end{equation}
+
+% One important property of SVD is that it decomposes $\boldsymbol{\Psi}$ into $r$ pieces of rank $1$ matrices.
+
+% \begin{equation}
+%     \boldsymbol{\Psi} = \textbf{U}\boldsymbol{\Sigma}\textbf{V}^T = \sigma_1u_1v_1^T+ \cdots + \sigma_ru_rv_r^T
+% \end{equation}
+
+% The heart of SVD is in the first $r$ $v$'s and $u$'s because the rest of the matrix is zero and does not contribute to matrix multiplication. Therefore, reduced form of SVD is
+
+% \begin{equation}
+%         \begin{split}
+%         &\boldsymbol{\Psi}\textbf{V}_r = \textbf{U}_r \boldsymbol{\Sigma}_r\\
+%         &\boldsymbol{\Psi}\begin{bmatrix}
+% \vert & &\vert \\
+% \mathbf{v}_1 &\cdots & \mathbf{v}_r\\
+% \vert & &\vert
+% \end{bmatrix} = \begin{bmatrix}
+% \vert & &\vert \\
+% \mathbf{u}_1 &\cdots & \mathbf{u}_r \\
+% \vert & &\vert 
+% \end{bmatrix} \begin{bmatrix}
+%   \sigma_1 & 0 & 0 \\
+%   0 & \ddots & 0  \\
+%   0 & 0 & \sigma_r  \\
+% \end{bmatrix}
+%     \end{split}
+% \end{equation}
+
+% $\boldsymbol{\Sigma}_r$ is now a square matrix with the positive $r$ singular values in the main diagonal.
+
+% The columns of $\mathbf{U}$ satisfy $\boldsymbol{\Psi}\mathbf{v}_i = s_i\,\mathbf{u}_i$ i.e., each direction $\mathbf{v}_i \in \mathbb{R}^m$ in the parameter-space is mapped to exactly one direction $\mathbf{u}_i \in \mathbb{R}^n$ and scaled by the singular value $s_i$ in the data space. For a matrix $\boldsymbol{\Psi}$ of rank $r$, the first $r$ $\mathbf{v}$'s of $\mathbf{V}$ span the row space and the remaining $m-r$ $\mathbf{v}$'s span the null space, while the first $r$ $\mathbf{u}$'s of $\mathbf{U}$ span the column space and the remaining $n-r$ $\mathbf{u}$'s span the left null
+% space. The SVD therefore gives all four fundamental subspaces, whereas the eigen decomposition only explain the parameter space.
+% \end{mdframed}
+% The eigen-decomposition of $\boldsymbol{\Sigma}_\Psi$ reveals only half of the
+% geometry of the design matrix. It yields the parameter-space directions
+% $\mathbf{Q}$ and the eigenvalues $\lambda_i$, but it discards the directions in
+% data space onto which these parameter directions are mapped. The singular value
+% decomposition $\boldsymbol{\Psi} = \mathbf{U}\mathbf{S}\mathbf{V}^T$ retains both.
+% Substituting it into $\boldsymbol{\Sigma}_\Psi$ gives
+% $\boldsymbol{\Sigma}_\Psi = \mathbf{V}\mathbf{S}^2\mathbf{V}^T$, so that
+% $\mathbf{q}_i = \mathbf{v}_i$ and $\lambda_i = s_i^2$. 
+
+\begin{mdframed}[
+    frametitle={\colorbox{gray!15}{\strut ~Preliminaries~}}, % Shaded box fits text exactly
+    frametitleaboveskip=0pt,
+    frametitlebelowskip=5pt,
+    innertopmargin=5pt
+]
+    \textbf{Singular value decomposition:} \cite[p.~56]{strang2019linear} In section 1.5.4 we applied eigen decomposition $\mathbf{Q}^T \mathbf{\Sigma}_{\Psi}\mathbf{Q}$ to diagonalize the symmetric covariance matrix $\mathbf{\Sigma}_{\Psi}$. However, matrices other than symmetric does not always have orthogonal eigenvectors or real eigenvalues. Also it can only diagonalize a symmetric matrix. Singular value decomposition (SVD) solves all these limitations and works for any matrix $\mathbf{\Psi}$ of size $n$ by $m$ and rank $r$. SVD gives us two sets of singular vectors $\mathbf{u}$'s and $\mathbf{v}$'s. The $\mathbf{u}$'s are in $\mathbb{R}^n$ and forms a $n$ by $n$ orthonormal matrix $\mathbf{U}$. Similarly, the $\mathbf{v}$'s are in $\mathbb{R}^m$ and forms a $m$ by $m$ orthonormal matrix $\mathbf{V}$. The singular vectors $\mathbf{u}$'s and $\mathbf{v}$'s forms the basis of four fundamental subspaces i.e., the column space, left null space, row space and null space. These singular vectors diagonalize a matrix $\mathbf{\Psi}$ of size $n$ by $m$ as follows,
+
+    \begin{equation}
+    \begin{split}
+        &\boldsymbol{\Psi}\textbf{V} = \textbf{U} \boldsymbol{\Sigma}\\
+        &\boldsymbol{\Psi}\begin{bmatrix}
+        \vert & &\vert & & \vert \\
+        \mathbf{v}_1 &\cdots & \mathbf{v}_r & \cdots & \mathbf{v}_m \\
+        \vert & &\vert & & \vert
+        \end{bmatrix} = \begin{bmatrix}
+        \vert & &\vert & & \vert \\
+        \mathbf{u}_1 &\cdots & \mathbf{u}_r & \cdots & \mathbf{u}_n \\
+        \vert & &\vert & & \vert
+        \end{bmatrix} \begin{bmatrix}
+          s_1 & 0 & 0 & 0 \\
+          0 & \ddots & 0 & 0 \\
+          0 & 0 & s_r & 0 \\
+          0 & 0 & 0 & 0 \\
+        \end{bmatrix}
+    \end{split}
+    \end{equation}
+
+The vectors $\mathbf{u}_i$'s and $\mathbf{v}_i$'s are called left singular vectors and right singular vectors respectively. The vectors upto $\mathbf{u}_r$ forms the basis vectors of the column space and the vectors $\mathbf{u}_{r+1}$ to $\mathbf{u}_n$ forms the basis vectors of left null space. Similarly, the right singular vectors upto $\mathbf{v}_r$ forms the basis vectors of the row space and the vectors $\mathbf{v}_{r+1}$ to $\mathbf{v}_m$ forms the basis vectors of null space. The matrix $\boldsymbol{\Sigma}$ holds $r$ positive singular values $s_1, \cdots, s_r$ in descending order along the main diagonal. The rest of $\boldsymbol{\Sigma}$ is all $0$ from the null spaces of $\boldsymbol{\Psi}$ and $\boldsymbol{\Psi}^T$. The matrices $\textbf{V}$ and $\textbf{U}$ are square orthogonal matrices because the $m$ $v$'s and $n$ $u$'s are orthogonal column vectors. Thus $\boldsymbol{\Psi}\textbf{V} = \textbf{U} \boldsymbol{\Sigma}$ becomes $\boldsymbol{\Psi} = \textbf{U} \boldsymbol{\Sigma}\textbf{V}^T$ which is the famous equation for SVD. Since $m-r$ columns and $n-r$ rows of $\mathbf{\Sigma}$ are zero, therefore taking only the first $r$ $\mathbf{u}_i$'s and $\mathbf{v}_i$'s we get the reduced form of SVD,
+
+    \begin{equation}
+    \begin{split}
+        &\boldsymbol{\Psi} = \begin{bmatrix}
+        \vert & &\vert \\
+        \mathbf{u}_1 &\cdots & \mathbf{u}_r  \\
+        \vert & &\vert 
+        \end{bmatrix} \begin{bmatrix}
+          s_1 &  &   \\
+           & \ddots & \\
+           &  & s_r  \\
+        \end{bmatrix}\begin{bmatrix}
+       \text{---} & \mathbf{v}_1 & \text{---}\\
+        & \vdots &\\
+        \text{---} & \mathbf{v}_r & \text{---}
+        \end{bmatrix}
+    \end{split}
+    \end{equation}
+
+Multiplying the columns $\mathbf{u}_is_i$ with the rows $\mathbf{v}_i$'s gives us the following equation,
+
+\begin{equation}
+    \mathbf{\Psi} = \textbf{U} \boldsymbol{\Sigma}\textbf{V}^T = \mathbf{u}_1s_1\mathbf{v}_1^T + \cdots + \mathbf{u}_rs_r\mathbf{v}_r^T
+\end{equation}
+Since the singular values come in descending order, i.e., $s_1 \geq s_2 \geq \cdots \geq s_r$ the decomposition of the matrix $\mathbf{\Psi}$ in the above equation produces $r$ rank 1 matrices in order of importance. Singular values and eigenvalues are connected. The singular values $s_i^2$'s are the eigenvalues of $\mathbf{\Psi}^T\mathbf{\Psi}$ and $\mathbf{\Psi}\mathbf{\Psi}^T$ respectively.
+\end{mdframed}
+
+Let's apply SVD to our matrix $\boldsymbol{\Psi}_{3 \times 2}$ for which we already discussed the parameter space using eigen decomposition in section~\ref{sec:opt_alpha_full_column_rank}. The eigenvalues of $\boldsymbol{\Sigma}_\Psi = \boldsymbol{\Psi}_{2 \times 3}^T\boldsymbol{\Psi}_{3 \times 2}$ are $\lambda_1 = 15$ and $\lambda_2 = 5$. Therefore the singular values of $\boldsymbol{\Psi}_{3 \times 2}$ are $s_1 = \sqrt{15} = 3.8730$ and $s_2 = \sqrt{5} = 2.2361$. The eigenvectors of $\boldsymbol{\Sigma}_\Psi$ are the right singular vectors, which form the
+columns of $\mathbf{V}$. The data space directions with nonzero singular values follow from
+$\mathbf{u}_i = \frac{\boldsymbol{\Psi}\mathbf{v}_i}{s_i}$, $i = 1, 2$. The remaining direction
+$\mathbf{u}_3$ is the unit vector orthogonal to both, i.e., it satisfies
+$\boldsymbol{\Psi}^T\mathbf{u}_3 = \mathbf{0}$. The resulting SVD is
+
+%The corresponding singular vectors give the parameter-space directions $\mathbf{V}$, and the data space directions follow from $\mathbf{u}_i = \frac{\boldsymbol{\Psi}\mathbf{v}_i}{s_i}$. The resulting SVD is
+
+\begin{equation}
+    \boldsymbol{\Psi}_{3\times2} =
+    \underbrace{\begin{bmatrix}
+        \tfrac{1}{\sqrt{6}} & \tfrac{1}{\sqrt{2}} & -\tfrac{1}{\sqrt{3}} \\[3pt]
+        \tfrac{2}{\sqrt{6}} & 0 & \tfrac{1}{\sqrt{3}} \\[3pt]
+        \tfrac{1}{\sqrt{6}} & -\tfrac{1}{\sqrt{2}} & -\tfrac{1}{\sqrt{3}}
+    \end{bmatrix}}_{\mathbf{U}}
+    \underbrace{\begin{bmatrix}
+        \sqrt{15} & 0 \\ 0 & \sqrt{5} \\ 0 & 0
+    \end{bmatrix}}_{\mathbf{S}}
+    \underbrace{\frac{1}{\sqrt{10}}\begin{bmatrix}
+        3 & 1 \\ -1 & 3
+    \end{bmatrix}}_{\mathbf{V}^T} .
+    \label{eqn:svd_3x2}
+\end{equation}
+
+Both singular values $s_1$ and $s_2$ are non-zero, so the singular vectors $\mathbf{v}_1$ and $\mathbf{v}_2$ span the entire  parameter space $\mathbb{R}^2$ and the null space contains zero vector (figure \ref{fig:Fundamental_subspaces}(a)). In data space, $\mathbf{u}_1 = [1,\ 2,\ 1]^T/\sqrt{6}$ and $\mathbf{u}_2 = [1,\ 0,\ -1]^T/\sqrt{2}$ span the two-dimensional column space, while $\mathbf{u}_3 = [-1,\ 1,\ -1]^T/\sqrt{3}$ spans the one-dimensional left null space (figure \ref{fig:Fundamental_subspaces}(b)). 
+The variances of $\boldsymbol{\alpha}_o$ along $\mathbf{v}_1$ and $\mathbf{v}_2$,
+$\sigma_\epsilon^2/s_1^2 = \sigma_\epsilon^2/15$ and $\sigma_\epsilon^2/s_2^2 =
+\sigma_\epsilon^2/5$, are both finite (figure \ref{fig:ellipses}). The top row of Figure~\ref{fig:svd_geometry} shows these steps for all unit vectors
+$\boldsymbol{\alpha}$, which form a circle in the parameter space. $\mathbf{V}^T$ rotates the
+circle so that $\mathbf{v}_1$ and $\mathbf{v}_2$ align with the coordinate axes, $\mathbf{S}$
+scales the axes by $s_1$ and $s_2$ and turns the circle into an ellipse, and $\mathbf{U}$ rotates
+the ellipse into the column space.
+
+For the matrix $\boldsymbol{\Psi}_{3\times3}$ in section~\ref{sec:opt_alpha_rank_deficient}, the eigenvalues of $\boldsymbol{\Sigma}_{\Psi}=\boldsymbol{\Psi}_{3\times3}^T\boldsymbol{\Psi}_{3\times3}$ are $\lambda_1 = 21.1912$, $\lambda_2 = 5.3088$ and $\lambda_3 = 0$, so the singular values are $s_1 = \sqrt{21.1912}= 4.6034$, $s_2 = \sqrt{5.3088}= 2.3041$ and $s_3 = 0$. The resulting SVD is
+
+\begin{equation}
+    \boldsymbol{\Psi}_{3\times3} =
+    \underbrace{\begin{bmatrix}
+        0.4834 & 0.6580 & -\tfrac{1}{\sqrt{3}} \\[3pt]
+        0.8116 & -0.0896 & \tfrac{1}{\sqrt{3}} \\[3pt]
+        0.3282 & -0.7476 & -\tfrac{1}{\sqrt{3}}
+    \end{bmatrix}}_{\mathbf{U}}
+    \underbrace{\begin{bmatrix}
+        4.6034 & 0 & 0 \\ 0 & 2.3041 & 0 \\ 0 & 0 & 0
+    \end{bmatrix}}_{\mathbf{S}}
+    \underbrace{\begin{bmatrix}
+        0.7765 & 0.3150 & 0.5457 \\
+        -0.4800 & 0.8568 & 0.1884 \\
+        \tfrac{1}{\sqrt{6}} & \tfrac{1}{\sqrt{6}} & -\tfrac{2}{\sqrt{6}}
+    \end{bmatrix}}_{\mathbf{V}^T}
+    \label{eqn:svd_3x3}
+\end{equation}
+
+Since $s_3 =0$, $\boldsymbol{\Psi}_{3 \times 3}\mathbf{v}_3 = \mathbf{0}$. Thus the third row of $\mathbf{V}^T$, $\mathbf{v}_3 = [1,\ 1,\ -2]^T/\sqrt{6}$, is the normalised null vector $\boldsymbol{\alpha}_{null}/\|\boldsymbol{\alpha}_{null}\|$. The third column of $\mathbf{U}$, $\mathbf{u}_3 = [-1,\ 1,\ -1]^T/\sqrt{3}$, again spans the left null space. The left null space is unchanged from $\boldsymbol{\Psi}_{3 \times 2}$ because the dependent column $\boldsymbol{\psi}_3$ lies in the existing column space. Since the left null space is the orthogonal complement of the column space, no choice of the parameter vector $\boldsymbol{\alpha}_o$ can produce an output along the direction of $\mathbf{u}_3$. Thus any component of $\mathbf{Y}$ in this direction remains in the residual $\boldsymbol{\epsilon}_{left}$ (section \ref{sec:full_column_rank}). Moreover, because
+$s_3 = 0$, the third columns of $\mathbf{U}$ and $\mathbf{V}$ do not contribute to the product in equation~\ref{eqn:svd_3x3}, and the matrix reduces to $\boldsymbol{\Psi}_{3\times3} = s_1\mathbf{u}_1\mathbf{v}_1^T + s_2\mathbf{u}_2\mathbf{v}_2^T$, which makes explicit that its rank is two. The bottom row of Figure~\ref{fig:svd_geometry} shows this geometrically. The unit vectors now
+form a sphere, and because $s_3 = 0$, the direction $\mathbf{v}_3$ is mapped to zero and the
+sphere collapses to a flat, filled ellipse in the column space. Comparing the two matrices, the left null space arises whenever $r < n$, as in both cases, whereas the null space, and with it the infinite axis of the uncertainty ellipsoid, arises only when $r < m$, as for $\boldsymbol{\Psi}_{3\times3}$.
+
+%\label{fig:svd_geometry}
+
+\begin{figure}[!htb]
+    \centering
+    \includegraphics[width=\linewidth]{images/fullrankandsingular.pdf}
+\caption[Geometry of the SVD for full-rank and rank-deficient design matrices]%
+{Geometric interpretation of the SVD $\mathbf{\Psi}=\mathbf{U}\mathbf{S}\mathbf{V}^T$
+applied to unit-norm parameter vectors $\|\boldsymbol{\alpha}\|=1$.
+Top: $\mathbf{\Psi}_{3\times2}$ (full column rank). Bottom: $\mathbf{\Psi}_{3\times3}$
+(rank deficient, $\boldsymbol{\psi}_3=(\boldsymbol{\psi}_1+\boldsymbol{\psi}_2)/2$).
+From left to right, $\mathbf{V}^T$ rotates the right singular vectors $\mathbf{v}_k$ onto the
+coordinate axes ($\mathbf{V}$ rotates back). $\mathbf{S}$ then stretches axis $k$ by $s_k$,
+giving an ellipse with semi-axes $s_k\mathbf{b}_k$, where $\mathbf{b}_k$ are the standard basis vectors.
+Finally, $\mathbf{U}$ rotates into data space ($\mathbf{b}_k\mapsto\mathbf{u}_k$), so that
+$\mathbf{\Psi}\boldsymbol{\alpha}$ lies in the column space $\operatorname{span}\{\mathbf{u}_1,\mathbf{u}_2\}$
+(shaded), while $\mathbf{u}_3$ spans the left null space. In the rank-deficient case $s_3=0$,
+so the null direction $\mathbf{v}_3$ (red) is annihilated and the unit sphere collapses to a flat ellipse.}
+\label{fig:svd_geometry}
+    %\label{fig:placeholder}
+\end{figure}
+
+
+
+\begin{mdframed}[
+    frametitle={\colorbox{gray!15}{\strut ~Preliminaries~}}, % Shaded box fits text exactly
+    frametitleaboveskip=0pt,
+    frametitlebelowskip=5pt,
+    innertopmargin=5pt
+]
+    \textbf{Norm of a matrix:} We are all familiar with the norm of a vector say $\boldsymbol{\alpha}$ written as $\|\boldsymbol{\alpha}\|$. A matrix $\boldsymbol{\Psi}$ can have a norm too. It is defined as the largest factor by which
+$\boldsymbol{\Psi}$ can stretch a vector, and it equals the largest singular value of
+$\boldsymbol{\Psi}$ \cite[p.~62]{strang2019linear}. Mathematically we can write,
+
+    \begin{equation}
+  \|\boldsymbol{\Psi}\| = \max_{\boldsymbol{\alpha} \neq \boldsymbol{0}} \frac{\|\boldsymbol{\Psi}\boldsymbol{\alpha}\|}{\|\boldsymbol{\alpha}\|}
+    \end{equation}
+
+    Following this definition, let's compute the norm of our matrix $\boldsymbol{\Psi}_{3 \times 2}$ for which we know the singular values are $\sqrt{15}=3.8730$ and $\sqrt{5}=2.2361$. Now multiply the singular vector $\mathbf{v}_1 = \frac{1}{\sqrt{10}}[3\,\, 1]^T$ with $\boldsymbol{\Psi}_{3 \times 2}$
+
+    \begin{equation}
+    \|\boldsymbol{\Psi}_{3 \times 2} \mathbf{v}_1\| = \frac{\sqrt{150}}{\sqrt{10}} = \sqrt{15}
+    \end{equation}
+
+    Only $\mathbf{v}_1$ and its multiples reach this maximum ratio of $\sqrt{15}$. Therefore the matrix $\boldsymbol{\Psi}_{3 \times 2}$ has largest stretch factor of $ \sqrt{15}$.
+
+
+    \textbf{Condition number of a matrix:}The condition number measures how
+sensitive the solution of $\boldsymbol{\Psi}\boldsymbol{\alpha} = \mathbf{y}$ is
+to errors in $\mathbf{y}$. A small relative error in $\mathbf{y}$ can be
+amplified in $\boldsymbol{\alpha}$ by at most a factor
+$\kappa(\boldsymbol{\Psi})$,
+
+\begin{equation}
+  \frac{\|\Delta\boldsymbol{\alpha}\|}{\|\boldsymbol{\alpha}\|}
+  \le \kappa(\boldsymbol{\Psi})\,\frac{\|\Delta\mathbf{y}\|}{\|\mathbf{y}\|},
+  \qquad
+  \kappa(\boldsymbol{\Psi}) = \frac{s_{\max}}{s_{\min}}.
+\end{equation}
+This holds when $\mathbf{y}$ lies in the column space. For a least-squares problem,
+$\|\mathbf{y}\|$ is replaced by the norm of the projection of $\mathbf{y}$ onto the column space.
+A value of $\kappa$ close to $1$ means the problem is well-conditioned, while a
+large $\kappa$ means $\boldsymbol{\Psi}$ is nearly singular. For our matrix,
+$\kappa(\boldsymbol{\Psi}_{3\times2}) = \sqrt{15}/\sqrt{5} = \sqrt{3} \approx 1.7321$.
+\end{mdframed}
+
+If we replace the last entry of the matrix $\boldsymbol{\Psi}_{3 \times 3}$ with $0.6$ then although theoretically it becomes a full rank matrix but it is an ill-conditioned matrix since its condition number $\kappa = 97.86$.  For this ill-conditioned matrix, the SVD decomposition provides the following singular value and singular vector matrices.
+
+\begin{equation}
+\begin{split}
+&\boldsymbol{\Psi}_{3\times3}^{\text{ill}} = \begin{bmatrix}
+    1 & 2 & 1.5\\
+    3 & 1 & 2\\
+    2 & -1 & 0.6
+\end{bmatrix}\\
+&=\underbrace{\begin{bmatrix}
+ 0.4801 &  0.6657 &  0.5712\\
+ 0.8085 & -0.0832 & -0.5826\\
+ 0.3403 & -0.7415 &  0.5782
+\end{bmatrix}}_{\mathbf{U}}
+\underbrace{\begin{bmatrix}
+ 4.6217 & 0      & 0\\
+ 0      & 2.2908 & 0\\
+ 0      & 0      & 0.0472
+\end{bmatrix}}_{\mathbf{S}}
+\underbrace{\begin{bmatrix}
+  0.7760 &  0.3091 & 0.5499\\
+ -0.4658 &  0.8686 & 0.1690\\
+ -0.4254 & -0.3873 & 0.8180
+\end{bmatrix}}_{\mathbf{V}^T}
+\end{split}
+\end{equation}
+
+The SVD of the matrix $\boldsymbol{\Psi}_{3 \times 3}^{ill}$ shows that a small change in the last entry of $\boldsymbol{\Psi}_{3 \times 3}$ produces a third singular value $s_3 = 0.0472$. But the other two singular values are nearly identical to equation (1.73) and the corresponding singular vectors have barely moved. We can say the dominant geometry of $\boldsymbol{\Psi}_{3 \times 3}$ is unchanged for $\boldsymbol{\Psi}_{3 \times 3}^{ill}$. Since $s_3$ now is not zero, therefore theoretically, $\boldsymbol{\Psi}_{3 \times 3}^{ill}$ is full rank, i.e., $\mathbf{v_3}$ is no longer a null direction and $\mathbf{u_3}$ is no longer unreachable.
+However, $s_3$ is very small, so the variance of $\boldsymbol{\alpha}_o$ along $\mathbf{v}_3$ is
+$\sigma_\epsilon^2/s_3^2 \approx 448\,\sigma_\epsilon^2$, compared with only
+$0.19\,\sigma_\epsilon^2$ along $\mathbf{v}_2$. For example, the noiseless data
+$\mathbf{Y} = [0.375,\ 3,\ 2.65]^T$ give $\boldsymbol{\alpha}_o = [1,\ -0.5,\ 0.25]^T$. Changing
+only the last value from $2.65$ to $2.70$ gives $\boldsymbol{\alpha}_o = [0.75,\ -0.75,\ 0.75]^T$.
+A change of about $1\%$ in the data changes the parameters by more than $50\%$. The parameters
+fit the noise instead of the underlying relationship, which is one of the causes of overfitting
+in machine learning.
+
+
+% The vector $\mathbf{v}_3$ is the normalised null vector $\boldsymbol{\alpha}_{null}/\|\boldsymbol{\alpha}_{null}\|$,
+% and $\mathbf{u}_3 = [-1,\ 1,\ -1]^T/\sqrt{3}$ again spans the left null space.
+% The left null space is unchanged because the dependent column
+% $\boldsymbol{\psi}_3 = 0.5\boldsymbol{\psi}_1 + 0.5\boldsymbol{\psi}_2$ lies in the
+% existing column space and adds no new direction to it. Since the left null space
+% is the orthogonal complement of the column space, no choice of the parameter
+% vector $\boldsymbol{\alpha}_o$ can produce an output along it. Thus any component of
+% $\mathbf{y}$ in this direction remains in the residual. The eigen-decomposition of
+% $\boldsymbol{\Sigma}_\Psi$ does not reveal this direction at all. Comparing the two
+% matrices, the left null space arises whenever $r < n$, as in both cases, whereas
+% the null space, and with it the infinite axis of the uncertainty ellipsoid, arises
+% only when $r < m$, as for $\boldsymbol{\Psi}_{3\times3}$.
+
+% For $\boldsymbol{\Psi}_{3\times3}$ in section \ref{sec:opt_alpha_rank_deficient}, the singular values are $s_1 = 4.6034$, $s_2 = 2.3041$ and $s_3 = 0$, with $s_1^2$ and $s_2^2$ equal to $\lambda_1$ and $\lambda_2$. The vector $\mathbf{v}_3$ is the normalized null vector $\boldsymbol{\alpha}_{null}/\|\boldsymbol{\alpha}_{null}\|$, and $\mathbf{u}_3 = [-1,\ 1,\ -1]^T/\sqrt{3}$ spans the left null space. Since the left null space is orthogonal complement of column space, no choice of the parameter $\boldsymbol{\alpha}_o$ can produce an output along it. Thus any component of $\mathbf{y}$ in this direction remains in the residual. The eigen-decomposition of $\boldsymbol{\Sigma}_\Psi$ does not reveal this direction at all.
+
+% The SVD also explains where the variance of $\boldsymbol{\alpha}_o$ comes from.
+% Since $\mathbf{U}$ is orthogonal, it preserves lengths, and the least-squares
+% cost separates into independent scalar terms,
+% \begin{equation}
+%     \|\mathbf{y} - \boldsymbol{\Psi}\boldsymbol{\alpha}_o\|^2
+%     = \sum_{i=1}^{r} \left(\mathbf{u}_i^T\mathbf{y} - s_i z_i\right)^2
+%     + \sum_{i=r+1}^{n} \left(\mathbf{u}_i^T\mathbf{y}\right)^2 ,
+%     \label{eqn:svd_cost}
+% \end{equation}
+% where $z_i = \mathbf{v}_i^T\boldsymbol{\alpha}_o$ are the eigen-coordinates. Each of
+% the first $r$ terms is minimised by $z_i = \mathbf{u}_i^T\mathbf{y}/s_i$. The
+% coordinates $z_{r+1},\dots,z_m$ do not appear in the cost, and the minimum norm
+% solution sets them to zero. The second sum is the residual that no parameter
+% vector can remove. The pseudoinverse solution is therefore
+% \begin{equation}
+%     \boldsymbol{\alpha}_o = \boldsymbol{\Psi}^{+}\mathbf{y}
+%     = \sum_{i=1}^{r} \frac{\mathbf{u}_i^T\mathbf{y}}{s_i}\,\mathbf{v}_i .
+%     \label{eqn:svd_solution}
+% \end{equation}
+% For $\mathbf{y} = [3,\ 4,\ 1]^T$, equation~\ref{eqn:svd_solution} returns
+% $\boldsymbol{\alpha}_o = [2/3,\ 2/3,\ 2/3]^T$, the same minimum norm solution
+% obtained earlier, without any matrix inversion. Substituting
+% $\mathbf{y} = \boldsymbol{\Psi}\boldsymbol{\alpha} + \boldsymbol{\epsilon}$ and using
+% equation~\ref{eqn:svd_map}, each coordinate of the estimate becomes
+% \begin{equation}
+%     z_i = \mathbf{v}_i^T\boldsymbol{\alpha} + \frac{\mathbf{u}_i^T\boldsymbol{\epsilon}}{s_i},
+%     \qquad i = 1,\dots,r .
+%     \label{eqn:svd_noise}
+% \end{equation}
+% Because the noise is white and the $\mathbf{u}_i$ are orthonormal, each projection
+% $\mathbf{u}_i^T\boldsymbol{\epsilon}$ is an independent
+% $\mathcal{N}(0,\sigma_\epsilon^2)$ variable. It is amplified by the gain $1/s_i$
+% and deposited along $\mathbf{v}_i$, giving
+% $\mathrm{var}(z_i) = \sigma_\epsilon^2/s_i^2 = \sigma_\epsilon^2/\lambda_i$.
+% This recovers the semi-axis lengths of the uncertainty ellipsoid directly from
+% the noise, rather than from the inverse of $\boldsymbol{\Sigma}_\Psi$.
+
+% Equation~\ref{eqn:svd_noise} describes all three regimes of the design matrix. When
+% all singular values are comfortably large, every gain $1/s_i$ is modest and the
+% ellipsoid is compact. When $\boldsymbol{\Psi}$ is ill-conditioned, some $s_i$ is
+% small but non-zero. The noise along $\mathbf{u}_i$ is then strongly amplified; for
+% example, $s_i = 0.01$ multiplies it by $100$. The estimate therefore remains unbiased
+% but has a very large variance along $\mathbf{v}_i$. When $\boldsymbol{\Psi}$ is rank
+% deficient, $s_i = 0$ and the pseudoinverse omits the term entirely. As a result,
+% $z_i = 0$ irrespective of the data, so the variance along $\mathbf{v}_i$ is zero.
+% However, the true component $\mathbf{v}_i^T\boldsymbol{\alpha}$ is never recovered,
+% and the estimate is biased by $-(\mathbf{v}_i^T\boldsymbol{\alpha})\,\mathbf{v}_i$.
+% The infinite axis of the uncertainty ellipsoid describes the set of parameters the
+% data cannot distinguish. The pseudoinverse selects the single point on that axis
+% where $z_i = 0$.
+
+% \subsection{Ill-conditioned Matrix}
+% %Numerical stability. This is arguably the most compelling reason. Explicitly forming ΨᵀΨ and then computing its eigendecomposition squares the condition number, since cond(ΨᵀΨ) = cond(Ψ)². For an already ill-conditioned matrix, this squaring can drive small but nonzero singular values into the range of floating-point noise, causing a near-singular matrix to appear exactly singular numerically (or, in some cases, masking genuine near-singularity). By operating on Ψ directly rather than on ΨᵀΨ, SVD avoids this loss of precision and yields a substantially more reliable characterization of how close Ψ is to being singular — which is precisely what is required when quantifying the resulting inflation in parameter variance
+% Sections \ref{sec:opt_alpha_full_column_rank} and \ref{sec:opt_alpha_rank_deficient} showed variances of the components of the optimal parameter vector $\boldsymbol{\alpha}_o$ when the design matrix $\boldsymbol{\Psi}$ is full column rank and singular, respectively. However, $\boldsymbol{\Psi}$ might be an ill-conditioned matrix, meaning its columns might be nearly dependent. Such a matrix is called near singular matrix. To analyze the variances of the optimal parameter vector of these matrices, we need to understand singular value decomposition (SVD). SVD directly relates the variances of the components of $\boldsymbol{\alpha}_o$ instead of computing covariance matrix first and then applying eigen decomposition. SVD generalizes eigen decomposition we studied in section \ref{sec:opt_alpha_full_column_rank}.
+
+
+
+\subsection{Estimating the noise variance}
+\label{sec:noise_variance} 
+To compute the semi-axis lengths of the ellipsoid in equation \ref{eqn:ellipsoid_eqn}, we need to estimate $\sigma_{\epsilon}^2$. We use the residual vector $\boldsymbol{\epsilon}_{left}$ from section \ref{sec:full_column_rank} to estimate $\sigma_{\epsilon}^2$. 
+We know,
+\begin{equation}
+    \boldsymbol{\epsilon}_{left} = \textbf{Y} - \tilde{\textbf{Y}}
+\end{equation}
+
+The expectation $E$ of the sum of squared error for the residual vector $\boldsymbol{\epsilon}_{left}$ is \cite[p.~576]{rice2007mathematical},
+
+\begin{equation}
+    %E[\left\|\textbf{Y} - \tilde{\textbf{Y}}\right\|^2] = (n-r) \sigma_{\epsilon}^2
+    E\bigl[\bigl\|\textbf{Y} - \tilde{\textbf{Y}}\bigr\|^2\bigr] = (n-r) \sigma_{\epsilon}^2
+    \label{eqn:expected_noise_var}
+\end{equation}
+
+Lets examine the above outcome. Since we do not know the actual noise $\boldsymbol{\epsilon}$ (meaning we cannot recover $\textbf{Y}_t$ from $\textbf{Y} = \textbf{Y}_t + \boldsymbol{\epsilon}$), 
+fitting the model to noisy data replaces $\textbf{Y}_t$ with $\tilde{\textbf{Y}}$. The fitted $\tilde{\textbf{Y}}$ is made to be as close as possible to $\textbf{Y}$ so it absorbs some noise during the fitting process.
+In section \ref{sec:full_column_rank}, we saw $\tilde{\textbf{Y}} = \boldsymbol{\Psi}\boldsymbol{\alpha}_o$ absorbs the column space component $\boldsymbol{\epsilon}_{col}$ to reach the closest possible vector to $\textbf{Y}$. In other words, the fitted $\tilde{\textbf{Y}}$ can reach $r$ directions in the column space but cannot reach $(n-r)$ directions in the left null space which remains in the residual.
+Therefore, we say under the assumption that the errors are uncorrelated with constant variance $\sigma_{\epsilon}^2$ along every direction, the estimation $\bar{\sigma_{\epsilon}}^2$ of $\sigma_{\epsilon}^2$ is,
+
+\begin{equation}
+    \bar{\sigma_{\epsilon}}^2 = \frac{\left\|\textbf{Y} - \tilde{\textbf{Y}}\right\|^2}{n-r}
+\end{equation}
+
+If we take the expectation on both side and replace \ref{eqn:expected_noise_var} we find,
+
+\begin{equation}
+    E(\bar{\sigma_{\epsilon}}^2) = \sigma_{\epsilon}^2
+\end{equation}
+
+This shows that $\bar{\sigma}_{\epsilon}^2$ is an unbiased estimator of the true noise variance $\sigma_{\epsilon}^2$. We can therefore substitute $\bar{\sigma}_{\epsilon}^2$ for $\sigma_{\epsilon}^2$ in Eq. (\ref{eqn:ellipsoid_eqn}) to compute the estimated semi-axis lengths directly from the observed data. This result assumes that $\textbf{Y}_t$ lies in the column space of
+$\boldsymbol{\Psi}$. If the model is too simple, the residual also contains the
+part of the true pattern that the model misses, and
+$\bar{\sigma}_{\epsilon}^2$ overestimates the noise variance on average.
+
+
+\subsection{Summary}
+\label{sec:sound_pressure_summary}
+
+In this section we modeled the sound pressure as a linear combination of fixed basis functions and
+studied how the design matrix $\boldsymbol{\Psi}$ determines the quality of the estimated
+parameters. The main results are:
+
+\begin{itemize}
+    \item The least-squares prediction $\boldsymbol{\Psi}\boldsymbol{\alpha}_o$ is the projection of
+    $\mathbf{Y}$ onto the column space. The noise component $\boldsymbol{\epsilon}_{col}$ shifts the
+    parameters, while $\boldsymbol{\epsilon}_{left}$ remains as the residual.
+    \item When $\boldsymbol{\Psi}$ has full column rank and the noise has zero mean,
+    $\boldsymbol{\alpha}_o$ is unique and unbiased. For uncorrelated noise with constant variance,
+    its variance along $\mathbf{v}_i$ is $\sigma_\epsilon^2/s_i^2$.
+    \item When $\boldsymbol{\Psi}$ is rank deficient, infinitely many solutions fit the data equally
+    well, and the pseudoinverse selects the one with minimum norm.
+    \item When $\boldsymbol{\Psi}$ is ill-conditioned, the solution is unique, but a very small
+    singular value makes it highly sensitive to noise.
+    \item The noise variance is estimated from the residual by dividing its squared norm by $n-r$,
+    which requires $n > r$.
+\end{itemize}
+
+Table \ref{tab:three_cases} compares the three example matrices. An ill-conditioned design matrix therefore fits the data but gives unreliable parameters, which is
+one of the causes of overfitting.
+
+\begin{table}[!htb]
+    \centering
+    \caption{Comparison of the three example design matrices. The variances are along
+    $\mathbf{v}_1$, $\mathbf{v}_2$ and $\mathbf{v}_3$, in units of $\sigma_\epsilon^2$.}
+    \label{tab:three_cases}
+    \begin{tabular}{lccc}
+        \hline
+         & $\boldsymbol{\Psi}_{3\times2}$ & $\boldsymbol{\Psi}_{3\times3}$ & $\boldsymbol{\Psi}_{3\times3}^{\text{ill}}$ \\
+        \hline
+        Rank & $2$ (full column) & $2$ (deficient) & $3$ (full) \\
+        Singular values & $3.87,\ 2.24$ & $4.60,\ 2.30,\ 0$ & $4.62,\ 2.29,\ 0.047$ \\
+        Condition number & $1.73$ & $\infty$ & $97.86$ \\
+        Solution & unique & infinitely many & unique, unstable \\
+        Variances & $0.07,\ 0.20$ & $0.05,\ 0.19$, undetermined & $0.05,\ 0.19,\ 448$ \\
+        Level set & ellipse & infinite cylinder & very long ellipsoid \\
+        \hline
+    \end{tabular}
+\end{table}
+
+
+
+\section{Sound Pressure Prediction with Basis Functions}
+\label{sec:fitting_basis_functions}
+
+In the beginning of this section, we have generated a synthetic distance-pressure dataset $\mathcal{D} = \{(x_i,y_i)\}_{i=1}^n$ which comprises of Gaussian noise $\epsilon$. Our goal here is to find a non-linear model to predict pressure $\mathbf{Y}$ for any new observation of $\mathbf{X}$ by chosing a basis function and finding an optimal parameter vector $\boldsymbol{\alpha}_o$ from exploiting the dataset $\mathcal{D}$. Finding a non-linear model is considered an intrinsically difficult problem due to finite samples of $\mathcal{D}$ and presence of noise \cite[p.~5]{bishop2006pattern}. We choose the following basis functions for our experiment.
+
+\begin{description}
+  \item[Fourier] Represents the data as a sum of sines and cosines,
+    $1, \cos(j\omega_0 x), \sin(j\omega_0 x)$ for $j = 1, \dots, K$.
+    It suits periodic or oscillating data. Each function spans the whole
+    input range, so it is less suited to sharp local changes or to
+    oscillations whose amplitude varies with $x$.
+
+  \item[Polynomial] Uses powers of the input, $\psi_j(x) = z^j$ for
+    $j = 0, \dots, M$, where $z$ is $x$ scaled to $[-1, 1]$ for numerical
+    stability. It is simple and works well for smooth trends, but high
+    degrees can oscillate strongly near the ends of the data range.
+
+  \item[Gaussian (RBF)] Uses bell-shaped bumps,
+    $\psi_j(x) = \exp\left(-\frac{(x - c_j)^2}{2s^2}\right)$, with centres
+    $c_j$ and width $s$. Each function acts mainly near its own centre, so
+    the model can capture local features. The result depends on the choice
+    of centres and width.
+
+  \item[Sigmoid] Uses smooth S-shaped steps,
+    $\psi_j(x) = \frac{1}{1 + \exp\left(-(x - c_j)/s\right)}$, which rise
+    from 0 to 1 around $c_j$. The parameter $s$ controls how gradual the
+    step is. It suits data with gradual transitions between levels, and the
+    same function is used as an activation function in neural networks.
+\end{description}
+
+\begin{figure}[!htb]
+    \centering
+    \includegraphics[width=\linewidth]{Figures/basis_functions.pdf}
+\caption{Basis functions $\psi_j(x)$ for the Fourier, polynomial, Gaussian and
+sigmoid models, each with $m = 9$ parameters. The horizontal line at 1 is the
+constant basis function $\psi_0(x) = 1$. Fourier and polynomial functions span
+the whole input range, Gaussian functions are localised around their centres,
+and sigmoid functions are smooth steps.}
+    \label{fig:basis_functions}
+\end{figure}
+
+
+% ---------- 1. Dataset and Fourier estimates ----------
+\begin{table}[!htb]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \caption{Sound pressure dataset with $n = 30$ samples: distance $x_i$ (m),
+  noise-free pressure $p(x_i)$, noisy measurement $y_i$ and Fourier estimate
+  $\tilde{y}_i$.}
+  \label{tab:sound_pressure_data}
+  \begin{tabular}{rrrrr@{\hspace{1.5em}}rrrrr}
+    \toprule
+    $i$ & $x_i$ & $p(x_i)$ & $y_i$ & $\tilde{y}_i$ &
+    $i$ & $x_i$ & $p(x_i)$ & $y_i$ & $\tilde{y}_i$ \\
+    \midrule
+    1 & $0.30$ & $-1.055$ & $-1.704$ & $-2.641$ & 16 & $4.28$ & $-0.927$ & $-0.761$ & $-1.411$ \\
+    2 & $0.57$ & $-5.984$ & $-4.803$ & $-3.733$ & 17 & $4.55$ & $-0.606$ & $-2.571$ & $-1.705$ \\
+    3 & $0.83$ & $-4.493$ & $-5.251$ & $-3.485$ & 18 & $4.81$ & $0.140$ & $-1.130$ & $-0.902$ \\
+    4 & $1.10$ & $-0.989$ & $-2.098$ & $-2.007$ & 19 & $5.08$ & $0.701$ & $1.877$ & $0.549$ \\
+    5 & $1.36$ & $1.789$ & $0.943$ & $-0.149$ & 20 & $5.34$ & $0.671$ & $2.701$ & $1.751$ \\
+    6 & $1.63$ & $2.457$ & $1.885$ & $1.051$ & 21 & $5.61$ & $0.131$ & $-0.145$ & $1.986$ \\
+    7 & $1.89$ & $1.242$ & $0.683$ & $1.040$ & 22 & $5.88$ & $-0.462$ & $0.142$ & $1.199$ \\
+    8 & $2.16$ & $-0.550$ & $-0.371$ & $0.082$ & 23 & $6.14$ & $-0.648$ & $1.133$ & $0.018$ \\
+    9 & $2.42$ & $-1.555$ & $-1.752$ & $-0.973$ & 24 & $6.41$ & $-0.320$ & $1.454$ & $-0.710$ \\
+    10 & $2.69$ & $-1.237$ & $-0.650$ & $-1.301$ & 25 & $6.67$ & $0.229$ & $-1.636$ & $-0.541$ \\
+    11 & $2.96$ & $-0.071$ & $-0.923$ & $-0.683$ & 26 & $6.94$ & $0.559$ & $-0.492$ & $0.239$ \\
+    12 & $3.22$ & $0.955$ & $1.755$ & $0.375$ & 27 & $7.20$ & $0.432$ & $0.015$ & $0.824$ \\
+    13 & $3.49$ & $1.116$ & $-0.394$ & $1.035$ & 28 & $7.47$ & $-0.020$ & $1.382$ & $0.478$ \\
+    14 & $3.75$ & $0.421$ & $1.297$ & $0.752$ & 29 & $7.73$ & $-0.426$ & $-1.794$ & $-0.898$ \\
+    15 & $4.02$ & $-0.497$ & $-0.740$ & $-0.317$ & 30 & $8.00$ & $-0.474$ & $-0.766$ & $-2.641$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ---------- 2. Comparison of the basis functions ----------
+\begin{table}[!htb]
+  \centering
+  \caption{Fit errors of the four models, each with $m = 9$ parameters. The
+  training SSE is the loss $\mathcal{L}$, and the RMSE is measured against the
+  noise-free curve.}
+  \label{tab:basis_comparison}
+  \begin{tabular}{lrrr}
+    \toprule
+    Basis functions & $m$ & Training SSE & RMSE \\
+    \midrule
+    Fourier        & 9 & 35.873 & 0.984 \\
+    Polynomial     & 9 & 50.597 & 1.049 \\
+    Gaussian (RBF) & 9 & 57.768 & 1.192 \\
+    Sigmoid        & 9 & 62.360 & 1.277 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Figure \ref{fig:basis_functions} illustrates the four types of basis functions explained above for $m=9$ parameters. Each colored curve within a subfigure represents one basis function $\psi_j(x)$. The model defined in equation \ref{eqn:model_matrix} multiplies each curve by its weight (model parameter $\alpha_j$) and add them up.  Each choice of
+$\boldsymbol{\alpha}$ therefore gives a different curve, and the fitted curve is the one obtained with the optimal parameters, $\tilde{y}(x) = \sum_{j=0}^{m-1} \alpha_{o,j}\, \psi_j(x)$. Evaluating it at the sample distances $x_i$ gives the estimates $\tilde{\textbf{Y}} = \boldsymbol{\Psi} \boldsymbol{\alpha}_o$, while evaluating it at any other $x$ in the measured range gives a prediction for a new distance. The fitted curve estimates the relationship between $\textbf{X}$ and $\textbf{Y}$. It is non-linear in the input $x$, but linear in the parameters $\alpha_j$. Each type of basis function gives a different matrix of basis function values and therefore a different parameter vector $\boldsymbol{\alpha}$. Hence, the four types of basis functions result in four different models for the same dataset. Now the problem is to find the optimal parameter vector $\boldsymbol{\alpha}_o$ that minimizes the loss function defined in equation \ref{eqn:loss_func}. Lets consider $n=30$ (table \ref{tab:sound_pressure_data} shows the 30 data samples) and minimize the loss function for all four types of models. Table \ref{tab:basis_comparison} shows that the Fourier model has the lowest training SSE and the lowest RMSE of the four models for this dataset. Figure~\ref{fig:fourier_errors} illustrates the loss function for the Fourier
+model with $m = 9$ parameters. Each red bar shows the error $\tilde{y}_i - y_i$ between the fitted curve and a noisy sample. The loss $\mathcal{L}$ in equation~\ref{eqn:loss_func} is the sum of the squared lengths of these bars, and the optimal parameters $\boldsymbol{\alpha}_o$ make this sum as small as possible.
+
+\begin{figure}[!htb]
+    \centering
+    \includegraphics[width=0.5\textwidth]{Figures/fourier_errors.pdf}
+    \caption{Errors of the Fourier model with $m = 9$ parameters. The loss
+    $\mathcal{L}$ is the sum of the squares of the vertical distances (green
+    bars) between the noisy samples $y_i$ (blue circles) and the fitted curve
+    (red).}
+    \label{fig:fourier_errors}
+\end{figure}
+
+We show Fourier model's matrix form in equation \ref{eqn:fourier_matrix}. The optimal parameter vector $\boldsymbol{\alpha}_o$ with all the $9$ components for the Fourier model are shown in equation \ref{eqn:fourier_parameters}.
+% Requires in the preamble: \usepackage{amsmath} and \usepackage{booktabs}
+
+
+% ---------- 3. Matrix form for the Fourier model ----------
+\begin{equation}
+  \underbrace{\begin{bmatrix}
+    -2.641 \\ -3.733 \\ \vdots \\ -2.641
+  \end{bmatrix}}_{\tilde{\textbf{Y}}\;(30 \times 1)}
+  =
+  \underbrace{\begin{bmatrix}
+    1.000 & 0.970 & \cdots & 0.830 \\
+    1.000 & 0.895 & \cdots & 0.962 \\
+    \vdots & \vdots & \ddots & \vdots \\
+    1.000 & 0.970 & \cdots & 0.830
+  \end{bmatrix}}_{\boldsymbol{\Psi}\;(30 \times 9)}
+  \underbrace{\begin{bmatrix}
+    -0.347 \\ -0.526 \\ \vdots \\ -1.244
+  \end{bmatrix}}_{\boldsymbol{\alpha}_o\;(9 \times 1)}
+  \label{eqn:fourier_matrix}
+\end{equation}
+
+% ---------- 4. All nine Fourier parameters ----------
+\begin{equation}
+  \setlength{\arraycolsep}{2pt}
+  \boldsymbol{\alpha}_o =
+  \begin{bmatrix}
+    -0.347 & -0.526 & -0.704 & -0.021 & 0.920 & -0.597 & -0.620 & -0.284 & -1.244
+  \end{bmatrix}^T
+  \label{eqn:fourier_parameters}
+\end{equation}
+
+Figure~\ref{fig:fitted_curves} shows the fitted curves of the four models for
+the same dataset, each with $m = 9$ parameters. The dashed line is the true
+noise-free curve, the circles are the noisy samples $y_i$, and the solid blue
+line is the fitted curve. The Fourier model follows the oscillations most
+closely, since its basis functions are themselves periodic. However, the
+amplitude of the true curve decreases with distance, whereas each sine and
+cosine has a constant amplitude. The model therefore underestimates the large
+trough near the source and overestimates some of the oscillations further away.
+The polynomial model captures the trough near the source better, but it is too
+smooth beyond about $3$~m. The Gaussian and sigmoid models follow the general
+trend near the source but miss most of the later oscillations. This agrees with
+Table~\ref{tab:basis_comparison}, where the Fourier model has the lowest error. We have seen how different basis functions affect the non-linear relationship among distance and pressure values. We also calculated the optimal parameter vector $\boldsymbol{\alpha}_o$ which gives the fitted
+curve with the smallest squared error on the noisy samples. The remaining problem is choosing the number of model parameters $m$. Although we chose $m=9$ for the above experiment, we will change the value of $m$ and examine how the fitted curve captures the non-linear relationship.
+% % % \subsection{Overfitting and Underfitting}
+
+\begin{figure}[!htb]
+    \centering
+    \includegraphics[width=\linewidth]{Figures/fitted_curve.pdf}
+\caption{Fitted curves for the Fourier (top left), polynomial (top right),
+    Gaussian (bottom left) and sigmoid (bottom right) models, each with
+    $m = 9$ parameters.}
+    \label{fig:fitted_curves}
+\end{figure}
+
+Figure~\ref{fig:fourier_fits} illustrates the fitted curves of the Fourier
+model for $m = 3, 9, 19$ and $29$ parameters. For $m = 3$, the model is too
+simple and barely captures the non-linear pattern in the noisy samples. For
+$m = 9$, the fitted curve follows the main oscillations and, of the four
+models shown, is the closest to the true curve. For $m = 19$, the curve passes
+closer to many of the samples, but it also starts to follow the noise.
+Finally, for $m = 29$, the curve passes through almost every sample, and the
+training SSE drops to only $0.44$. However, it oscillates between the samples
+and represents the underlying standing wave function in
+equation~\ref{eqn:sound_press} less accurately than the model with $m = 9$.
+A small training error therefore does not guarantee a good model. This problem
+is known as overfitting. In the next section we will discuss overfitting in detail with the help of the linear algebra concepts we have learned throughout this section so far to get better understanding of this concept. 
+
+\begin{figure}[!htb]
+    \centering
+    \includegraphics[width=\linewidth]{Figures/fourier_fits.pdf}
+\caption{Fitted curves of the Fourier model for $m = 3, 9, 19$ and $29$
+parameters. The dashed line is the true curve and the circles are the noisy
+samples.}
+    \label{fig:fourier_fits}
+\end{figure}
+
+
+
+% \subsection{Overfitting and Underfitting}
+% \label{sec:overfitting}
+
+% The aim of a machine learning model is to learn the underlying pattern from the
+% training data so that it performs well on unseen test data, i.e., the model has
+% good generalization performance. We measure the generalization performance by
+% the test set error, and compare it with the training set error to detect
+% overfitting. Figure~\ref{fig:fourier_train_test_error} illustrates both errors
+% for the Fourier model with different numbers of parameters. For small $m$, both
+% errors are large because the model is too simple to capture the true pattern.
+% This is known as underfitting. Up to $m = 13$, both errors decrease, since the
+% additional parameters help the model to capture the true pattern. Beyond
+% $m = 13$, the two curves diverge: the training set error continues to decrease
+% towards $0$, whereas the test set error increases. The model now follows the
+% fluctuations caused by noise, in other words it starts to learn the noise itself
+% instead of the underlying true function. This phenomenon is known as
+% overfitting.
+
+% \begin{figure}[!htb]
+%     \centering
+%     \includegraphics[width=0.5\linewidth]{Figures/fourier_train_test_error.pdf}
+%     \caption{Training and test RMSE of the Fourier model for different numbers
+%     of parameters $m$. The training error decreases as $m$ increases, whereas
+%     the test error is lowest at $m = 13$ and then increases, which indicates
+%     overfitting.}
+%     \label{fig:fourier_train_test_error}
+% \end{figure}
+
+% \subsubsection{Geometric explanation}
+
+% Overfitting can also be explained using the projection from
+% Section~\ref{sec:full_column_rank}. There, the noise vector was decomposed as
+% $\boldsymbol{\epsilon} = \boldsymbol{\epsilon}_{col} +
+% \boldsymbol{\epsilon}_{left}$. The column space component
+% $\boldsymbol{\epsilon}_{col}$ shifts the fitted vector away from the noiseless
+% vector $\textbf{Y}_t$, whereas the left null space component
+% $\boldsymbol{\epsilon}_{left}$ remains as error. The same applies to the
+% Fourier model, but $\boldsymbol{\Psi}$ now has $n = 30$ rows and $m$ columns.
+% For $m \leq 29$, its columns are linearly independent, because sines and
+% cosines of different harmonics are mutually orthogonal when sampled at $29$
+% equally spaced points over one full period. The last sample only repeats the
+% first row of $\boldsymbol{\Psi}$, which does not change the rank. Hence
+% $r = m$, the column space is an $m$-dimensional subspace of $\mathbb{R}^{30}$,
+% and the left null space has dimension $n - m$.
+
+% There is one difference. In Section~\ref{sec:full_column_rank}, we assumed that
+% the noiseless vector was generated by the model itself,
+% $\textbf{Y}_t = \boldsymbol{\Psi}\boldsymbol{\alpha}_t$, so it was in the column
+% space. Here, $\textbf{Y}_t$ is generated by the standing wave function in
+% equation~\ref{eqn:sound_press}, whose amplitude decreases with distance. The
+% sines and cosines in $\boldsymbol{\Psi}$ have constant amplitude, so no
+% parameter vector $\boldsymbol{\alpha}$ gives
+% $\boldsymbol{\Psi}\boldsymbol{\alpha} = \textbf{Y}_t$ exactly. We therefore
+% write $\textbf{Y}_t = \textbf{Y}_{t,col} + \textbf{Y}_{t,left}$, where
+% $\textbf{Y}_{t,col}$ is the part that the model can represent and
+% $\textbf{Y}_{t,left}$ is the part that it misses. Projecting
+% $\textbf{Y} = \textbf{Y}_t + \boldsymbol{\epsilon}$ onto the column space gives
+% \begin{equation}
+%   \begin{split}
+%     \tilde{\textbf{Y}} &= \textbf{Y}_{t,col} + \boldsymbol{\epsilon}_{col}, \\
+%     \textbf{Y} - \tilde{\textbf{Y}} &= \textbf{Y}_{t,left} +
+%     \boldsymbol{\epsilon}_{left}.
+%   \end{split}
+%   \label{eqn:fourier_projection}
+% \end{equation}
+% The difference between the fitted and the noiseless vector is therefore
+% $\tilde{\textbf{Y}} - \textbf{Y}_t = \boldsymbol{\epsilon}_{col} -
+% \textbf{Y}_{t,left}$. Since the two components are orthogonal,
+% \begin{equation}
+%   \|\tilde{\textbf{Y}} - \textbf{Y}_t\|^2 =
+%   \underbrace{\|\textbf{Y}_{t,left}\|^2}_{\text{pattern missed}} +
+%   \underbrace{\|\boldsymbol{\epsilon}_{col}\|^2}_{\text{noise absorbed}}.
+%   \label{eqn:missed_absorbed}
+% \end{equation}
+
+
+% So far we have used a single noisy dataset. However, the noise is random, so the
+% error for one dataset depends partly on chance: a different set of measurements
+% would give a different fitted curve and a different error. To judge the model
+% itself rather than one particular dataset, we look at its average behavior.
+% Imagine repeating the experiment many times at the same $n$ distances, as in
+% Section~\ref{sec:expectation_alpha}. The noiseless vector $\textbf{Y}_t$ and the
+% matrix $\boldsymbol{\Psi}$ stay the same, but the noise $\boldsymbol{\epsilon}$,
+% and therefore the fitted vector $\tilde{\textbf{Y}}$, changes each time. The
+% expectation $E[\cdot]$ below denotes the average over these repeated datasets.
+
+% Section~\ref{sec:noise_variance} tells us how much noise is absorbed on
+% average. The noise has the same variance $\sigma_{\epsilon}^2$ along each of the
+% $n$ directions, of which $r$ are in the column space. Therefore,
+% \begin{equation}
+%   E\bigl[\|\boldsymbol{\epsilon}_{col}\|^2\bigr] = r\sigma_{\epsilon}^2,
+%   \qquad
+%   E\bigl[\|\boldsymbol{\epsilon}_{left}\|^2\bigr] = (n-r)\sigma_{\epsilon}^2.
+%   \label{eqn:noise_split}
+% \end{equation}
+% Since $r = m$ for the Fourier model, the expected noise absorbed by the fit
+% grows in proportion to the number of parameters. The expected total noise is
+% $E\bigl[\|\boldsymbol{\epsilon}\|^2\bigr] = n\sigma_{\epsilon}^2$, so the
+% fraction absorbed by the fit is, on average,
+% \begin{equation}
+%   \frac{E\bigl[\|\boldsymbol{\epsilon}_{col}\|^2\bigr]}
+%        {E\bigl[\|\boldsymbol{\epsilon}\|^2\bigr]}
+%   = \frac{m\sigma_{\epsilon}^2}{n\sigma_{\epsilon}^2} = \frac{m}{n}.
+% \end{equation}
+% For $n = 30$, this is $30\%$ for $m = 9$, but $97\%$ for $m = 29$. This fraction
+% increases with $m$ because each new independent column adds one dimension to the
+% column space and removes one from the left null space. On average, each column
+% therefore absorbs a further $\sigma_{\epsilon}^2$ of noise.
+
+% Increasing $m$ thus has two opposite effects, as shown in
+% Table~\ref{tab:noise_absorbed}: the model captures more of the true pattern,
+% i.e., $\|\textbf{Y}_{t,left}\|^2$ decreases, but it also absorbs more of the
+% noise, i.e., $\|\boldsymbol{\epsilon}_{col}\|^2$ increases. Up to $m = 13$, the
+% first effect is stronger and the fitted vector moves closer to $\textbf{Y}_t$.
+% For the larger models in the table, the second effect is stronger and the fitted
+% vector moves away from $\textbf{Y}_t$ again. For $m = 29$, almost all of the
+% noise, $\|\boldsymbol{\epsilon}\|^2 = 36.30$, is in the column space. The
+% training SSE is close to zero, not because the model is better, but because the
+% left null space has only one dimension left for the error.
+
+% \begin{table}[!htb]
+%   \centering
+%   \caption{Pattern missed and noise absorbed by the Fourier model for $n = 30$
+%   samples.}
+%   \label{tab:noise_absorbed}
+%   \begin{tabular}{rrrrrr}
+%     \toprule
+%     $m$ & $n - m$ & $\|\textbf{Y}_{t,left}\|^2$ &
+%     $\|\boldsymbol{\epsilon}_{col}\|^2$ &
+%     $\|\tilde{\textbf{Y}} - \textbf{Y}_t\|^2$ & Training SSE \\
+%     \midrule
+%      3 & 27 & 70.85 &  2.59 & 73.44 & 86.94 \\
+%      9 & 21 & 23.59 &  9.95 & 33.54 & 35.87 \\
+%     13 & 17 &  8.58 & 12.13 & 20.71 & 20.21 \\
+%     19 & 11 &  3.18 & 27.74 & 30.92 & 10.25 \\
+%     29 &  1 &  0.17 & 36.24 & 36.41 &  0.44 \\
+%     \bottomrule
+%   \end{tabular}
+% \end{table}
+
+% \subsubsection{Bias--variance trade-off}
+
+% In Section~\ref{sec:noise_variance}, we used the residual
+% $\textbf{Y} - \tilde{\textbf{Y}}$, which compares the fit with the noisy
+% measurements and can be computed from the data. Here we use
+% $\tilde{\textbf{Y}} - \textbf{Y}_t$, which compares the fit with the noiseless
+% vector and tells us how good the model really is. It can only be computed here
+% because we generated the data and know $\textbf{Y}_t$. The two terms in equation~\ref{eqn:missed_absorbed} are related to the
+% expectation and variance of $\boldsymbol{\alpha}_o$. In
+% Section~\ref{sec:expectation_alpha}, $\boldsymbol{\alpha}_o$ was unbiased
+% because $\textbf{Y}_t = \boldsymbol{\Psi}\boldsymbol{\alpha}_t$. The Fourier
+% model cannot represent $\textbf{Y}_t$ exactly, so on average the fitted vector
+% is only $E[\tilde{\textbf{Y}}] = \textbf{Y}_{t,col}$. Using the definition of bias in equation~\ref{eqn:bias_definition} from
+% Section~\ref{sec:mle}, the bias of the fitted vector is
+% \begin{equation}
+%   E[\tilde{\textbf{Y}}] - \textbf{Y}_t = \textbf{Y}_{t,col} - \textbf{Y}_t
+%   = -\textbf{Y}_{t,left}.
+%   \label{eqn:bias_fitted}
+% \end{equation}
+% It is a systematic error, which remains even if we average the fitted vectors
+% over many noisy datasets. For a given
+% $\boldsymbol{\Psi}$, it cannot be recovered by least squares, since it is
+% orthogonal to the column space. It can only be reduced by changing the model,
+% either by adding more basis functions, which also absorbs more noise, or by
+% choosing basis functions that better match the underlying physics.
+
+% The fitted vector also changes from one noisy dataset to another, because the
+% noise changes the optimal parameters $\boldsymbol{\alpha}_o$. From
+% equation~\ref{eqn:fourier_projection}, the only part of $\tilde{\textbf{Y}}$ that
+% changes is $\boldsymbol{\epsilon}_{col}$. The total variance of the fitted vector
+% is therefore $E\bigl[\|\boldsymbol{\epsilon}_{col}\|^2\bigr] =
+% m\sigma_{\epsilon}^2$, as computed in equation~\ref{eqn:noise_split}. Hence, taking the expectation of equation~\ref{eqn:missed_absorbed}, where $\textbf{Y}_{t,left}$ is fixed and only $\boldsymbol{\epsilon}_{col}$ is random, gives
+% \begin{equation}
+%   \begin{split}
+%     E\bigl[\|\tilde{\textbf{Y}}-\textbf{Y}_t\|^2\bigr]
+%     &= \|\textbf{Y}_{t,left}\|^2 +
+%        E\bigl[\|\boldsymbol{\epsilon}_{col}\|^2\bigr] \\
+%     &= \underbrace{\|\textbf{Y}_{t,left}\|^2}_{\text{bias}^2} +
+%        \underbrace{m\sigma_{\epsilon}^2}_{\text{variance}}.
+%   \end{split}
+%   \label{eqn:bias_variance}
+% \end{equation}
+% Increasing $m$ reduces the bias but increases the variance. This is known as
+% the bias--variance trade-off. Underfitting occurs when the bias dominates, and
+% overfitting occurs when the increase in variance outweighs the reduction in
+% bias.
+
+% This result extends the error decomposition in Section~\ref{sec1.3}.
+% Equation~\ref{eqn:CondMSE} showed that the MSE consists of an irreducible
+% variance and the squared difference between the best function
+% $E[H \mid W=w]$ and the chosen function $g(w)$. Here, the best function is the
+% true standing wave, and the irreducible variance is the noise variance
+% $\sigma_{\epsilon}^2$. Since the fitted curve is estimated from noisy data, the
+% squared difference splits further into bias and variance. Let
+% $\textbf{Y}_{new} = \textbf{Y}_t + \boldsymbol{\epsilon}_{new}$ be new
+% measurements at the same distances, with noise independent of the training data.
+% The expected MSE of the model on these measurements is
+% \begin{equation}
+%   \frac{1}{n}E\bigl[\|\textbf{Y}_{new}-\tilde{\textbf{Y}}\|^2\bigr] =
+%   \underbrace{\sigma_{\epsilon}^2}_{\text{irreducible}} +
+%   \underbrace{\frac{1}{n}\|\textbf{Y}_{t,left}\|^2}_{\text{bias}^2} +
+%   \underbrace{\frac{m}{n}\sigma_{\epsilon}^2}_{\text{variance}}.
+%   \label{eqn:expected_test_error}
+% \end{equation}
+% Even the best model cannot reduce the expected error on new data below
+% $\sigma_{\epsilon}^2$. The training error can fall below this value, but only
+% because the model absorbs noise.
+
+
+% % Equation~\ref{eqn:cov_mat} gave the covariance matrix of the parameters,
+% % $\boldsymbol{\Sigma}_{\alpha_o} =
+% % \sigma_{\epsilon}^2(\boldsymbol{\Psi}^T\boldsymbol{\Psi})^{-1}$. When a random
+% % vector is multiplied by a fixed matrix $\textbf{A}$, its covariance matrix
+% % $\boldsymbol{\Sigma}$ becomes $\textbf{A}\boldsymbol{\Sigma}\textbf{A}^T$. The
+% % covariance matrix of the fitted values
+% % $\tilde{\textbf{Y}} = \boldsymbol{\Psi}\boldsymbol{\alpha}_o$ is therefore
+% % \begin{equation}
+% %   \boldsymbol{\Sigma}_{\tilde{Y}} =
+% %   \boldsymbol{\Psi}\boldsymbol{\Sigma}_{\alpha_o}\boldsymbol{\Psi}^T =
+% %   \sigma_{\epsilon}^2\boldsymbol{\Psi}
+% %   (\boldsymbol{\Psi}^T\boldsymbol{\Psi})^{-1}\boldsymbol{\Psi}^T.
+% %   \label{eqn:cov_fitted}
+% % \end{equation}
+
+% Let $\textbf{Y}_{new} = \textbf{Y}_t + \boldsymbol{\epsilon}_{new}$ be new
+% measurements at the same distances, with noise independent of the training data.
+% Subtracting the fitted vector gives
+% \begin{equation}
+%   \textbf{Y}_{new} - \tilde{\textbf{Y}}
+%   = \textbf{Y}_t + \boldsymbol{\epsilon}_{new} - \tilde{\textbf{Y}}
+%   = \boldsymbol{\epsilon}_{new} - (\tilde{\textbf{Y}} - \textbf{Y}_t).
+% \end{equation}
+% Taking the squared length of both sides, we get
+% \begin{equation}
+%   \|\textbf{Y}_{new} - \tilde{\textbf{Y}}\|^2
+%   = \|\boldsymbol{\epsilon}_{new}\|^2
+%   - 2\boldsymbol{\epsilon}_{new}^T(\tilde{\textbf{Y}} - \textbf{Y}_t)
+%   + \|\tilde{\textbf{Y}} - \textbf{Y}_t\|^2,
+% \end{equation}
+% and taking the expectation of each term gives
+% \begin{equation}
+%   E\bigl[\|\textbf{Y}_{new} - \tilde{\textbf{Y}}\|^2\bigr]
+%   = E\bigl[\|\boldsymbol{\epsilon}_{new}\|^2\bigr]
+%   - 2E\bigl[\boldsymbol{\epsilon}_{new}^T
+%     (\tilde{\textbf{Y}} - \textbf{Y}_t)\bigr]
+%   + E\bigl[\|\tilde{\textbf{Y}} - \textbf{Y}_t\|^2\bigr].
+%   \label{eqn:test_error_terms}
+% \end{equation}
+% We now compute the three terms on the right hand side. Each component of
+% $\boldsymbol{\epsilon}_{new}$ has mean $0$ and variance $\sigma_{\epsilon}^2$, so
+% the first term is
+% \begin{equation}
+%   E\bigl[\|\boldsymbol{\epsilon}_{new}\|^2\bigr]
+%   = \sum_{i=1}^{n} E\bigl[\epsilon_{new,i}^2\bigr]
+%   = n\sigma_{\epsilon}^2.
+% \end{equation}
+% The new noise is independent of $\tilde{\textbf{Y}}$, so the expectation of the
+% product in the second term is the product of the expectations,
+% \begin{equation}
+%   E\bigl[\boldsymbol{\epsilon}_{new}^T(\tilde{\textbf{Y}} - \textbf{Y}_t)\bigr]
+%   = E[\boldsymbol{\epsilon}_{new}]^T\,E[\tilde{\textbf{Y}} - \textbf{Y}_t]
+%   = 0.
+% \end{equation}
+% The third term is given by equation~\ref{eqn:bias_variance}. Substituting the
+% three terms into equation~\ref{eqn:test_error_terms}, we get
+% \begin{equation}
+%   E\bigl[\|\textbf{Y}_{new} - \tilde{\textbf{Y}}\|^2\bigr]
+%   = n\sigma_{\epsilon}^2 + \|\textbf{Y}_{t,left}\|^2 + m\sigma_{\epsilon}^2.
+% \end{equation}
+% Dividing by $n$ gives the expected MSE of the model on the new measurements,
+% \begin{equation}
+%   \frac{1}{n}E\bigl[\|\textbf{Y}_{new}-\tilde{\textbf{Y}}\|^2\bigr] =
+%   \underbrace{\sigma_{\epsilon}^2}_{\text{irreducible}} +
+%   \underbrace{\frac{1}{n}\|\textbf{Y}_{t,left}\|^2}_{\text{bias}^2} +
+%   \underbrace{\frac{m}{n}\sigma_{\epsilon}^2}_{\text{variance}}.
+%   \label{eqn:expected_test_error}
+% \end{equation}
+
+\subsection{Overfitting and Underfitting}
+\label{sec:overfitting}
+
+The aim of a machine learning model is to learn the underlying pattern from the
+training data so that it performs well on unseen test data, i.e., the model has
+good generalization performance. We measure the generalization performance by
+the test set error, and compare it with the training set error to detect
+overfitting. Figure~\ref{fig:fourier_train_test_error} illustrates both errors
+for the Fourier model with different numbers of parameters. For small $m$, both
+errors are large because the model is too simple to capture the true pattern.
+This is known as underfitting. Up to $m = 13$, both errors decrease, since the
+additional parameters help the model to capture the true pattern. Beyond
+$m = 13$, the two curves diverge: the training set error continues to decrease
+towards $0$, whereas the test set error increases. The model now follows the
+fluctuations caused by noise, in other words it starts to learn the noise itself
+instead of the underlying true function. This phenomenon is known as
+overfitting.
+
+\begin{figure}[!htb]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Figures/fourier_train_test_error.pdf}
+    \caption{Training and test RMSE of the Fourier model for different numbers
+    of parameters $m$. The training error decreases as $m$ increases, whereas
+    the test error is lowest at $m = 13$ and then increases, which indicates
+    overfitting.}
+    \label{fig:fourier_train_test_error}
+\end{figure}
+
+We explain this behavior in three steps. First, we use the geometry of the column
+space to see what happens for our dataset. Then we average over many datasets,
+which leads to the bias--variance trade-off. Finally, we find the expected error
+of the model on new measurements.
+
+\subsubsection{Geometric explanation}
+
+Overfitting can be explained using the projection from
+Section~\ref{sec:full_column_rank}. There, the noise vector was decomposed as
+$\boldsymbol{\epsilon} = \boldsymbol{\epsilon}_{col} +
+\boldsymbol{\epsilon}_{left}$. The column space component
+$\boldsymbol{\epsilon}_{col}$ shifts the fitted vector away from the noiseless
+vector $\textbf{Y}_t$, whereas the left null space component
+$\boldsymbol{\epsilon}_{left}$ remains as error. The same applies to the
+Fourier model, but $\boldsymbol{\Psi}$ now has $n = 30$ rows and $m$ columns.
+For $m \leq 29$, its columns are linearly independent, because sines and
+cosines of different harmonics are mutually orthogonal when sampled at $29$
+equally spaced points over one full period. The last sample only repeats the
+first row of $\boldsymbol{\Psi}$, which does not change the rank. Hence
+$r = m$, the column space is an $m$-dimensional subspace of $\mathbb{R}^{30}$,
+and the left null space has dimension $n - m$.
+
+There is one difference. In Section~\ref{sec:full_column_rank}, we assumed that
+the noiseless vector was generated by the model itself,
+$\textbf{Y}_t = \boldsymbol{\Psi}_{3 \times 2}\boldsymbol{\alpha}_t$, so it was in the column
+space. Here, $\textbf{Y}_t$ is generated by the standing wave function in
+equation~\ref{eqn:sound_press}, whose amplitude decreases with distance. The
+sines and cosines in $\boldsymbol{\Psi}$ have constant amplitude, so in general no parameter vector
+reproduces $\textbf{Y}_t$ exactly, i.e.,
+$\textbf{Y}_t \neq \boldsymbol{\Psi}_{30 \times m}\boldsymbol{\alpha}$ for every
+$\boldsymbol{\alpha}$. Therefore $\textbf{Y}_t$ is not in the column space of
+$\boldsymbol{\Psi}_{30 \times m}$. Hence, we 
+write $\textbf{Y}_t = \textbf{Y}_{t,col} + \textbf{Y}_{t,left}$, where
+$\textbf{Y}_{t,col}$ is the part that the model can represent and
+$\textbf{Y}_{t,left}$ is the part that it misses. Projecting
+$\textbf{Y} = \textbf{Y}_t + \boldsymbol{\epsilon}$ onto the column space gives,
+
+\begin{equation}
+  \begin{split}
+    \tilde{\textbf{Y}} &= \textbf{Y}_{t,col} + \boldsymbol{\epsilon}_{col}, \\
+    \textbf{Y} - \tilde{\textbf{Y}} &= \textbf{Y}_{t,left} +
+    \boldsymbol{\epsilon}_{left}.
+  \end{split}
+  \label{eqn:fourier_projection}
+\end{equation}
+
+The residual $\textbf{Y} - \tilde{\textbf{Y}}$ compares the fit with the noisy
+measurements. We used it in Section~\ref{sec:noise_variance}, since it can be
+computed from the data. However, it does not tell us how good the model really
+is. For this we need $\tilde{\textbf{Y}} - \textbf{Y}_t$, which compares the fit
+with the noiseless vector. We can compute it here only because we generated the
+data and know $\textbf{Y}_t$. From equation~\ref{eqn:fourier_projection},
+$\tilde{\textbf{Y}} - \textbf{Y}_t = \boldsymbol{\epsilon}_{col} -
+\textbf{Y}_{t,left}$. Since the two components are orthogonal,
+\begin{equation}
+  \|\tilde{\textbf{Y}} - \textbf{Y}_t\|^2 =
+  \underbrace{\|\textbf{Y}_{t,left}\|^2}_{\text{pattern missed}} +
+  \underbrace{\|\boldsymbol{\epsilon}_{col}\|^2}_{\text{noise absorbed}}.
+  \label{eqn:missed_absorbed}
+\end{equation}
+
+Each new independent column adds one dimension to the column space and removes
+one from the left null space. Increasing $m$ thus has two opposite effects, as
+shown in Table~\ref{tab:noise_absorbed} for our dataset: the model captures more
+of the true pattern, i.e., $\|\textbf{Y}_{t,left}\|^2$ decreases, but it also
+absorbs more of the noise, i.e., $\|\boldsymbol{\epsilon}_{col}\|^2$ increases.
+Up to $m = 13$, the first effect is stronger and the fitted vector moves closer
+to $\textbf{Y}_t$. For the larger models in the table, the second effect is
+stronger and the fitted vector is further away from $\textbf{Y}_t$ again. For
+$m = 29$, almost all of the noise, $\|\boldsymbol{\epsilon}\|^2 = 36.30$, is in
+the column space. The training SSE is close to zero, not because the model is
+better, but because the left null space has only one dimension left for the
+error.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Pattern missed and noise absorbed by the Fourier model for our dataset
+  with $n = 30$ samples.}
+  \label{tab:noise_absorbed}
+  \begin{tabular}{rrrrrr}
+    \toprule
+    $m$ & $n - m$ & $\|\textbf{Y}_{t,left}\|^2$ &
+    $\|\boldsymbol{\epsilon}_{col}\|^2$ &
+    $\|\tilde{\textbf{Y}} - \textbf{Y}_t\|^2$ & Training SSE \\
+    \midrule
+     3 & 27 & 70.85 &  2.59 & 73.44 & 86.94 \\
+     9 & 21 & 23.59 &  9.95 & 33.54 & 35.87 \\
+    13 & 17 &  8.58 & 12.13 & 20.71 & 20.21 \\
+    19 & 11 &  3.18 & 27.74 & 30.92 & 10.25 \\
+    29 &  1 &  0.17 & 36.24 & 36.41 &  0.44 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Bias--variance trade-off}
+
+So far we have used a single noisy dataset. However, the noise is random, so the
+error for one dataset depends partly on chance: a different set of measurements
+would give a different fitted curve and a different error. To judge the model
+itself rather than one particular dataset, we look at its average behavior.
+Imagine repeating the experiment many times at the same $n$ distances, as in
+Section~\ref{sec:expectation_alpha}. The noiseless vector $\textbf{Y}_t$ and the
+matrix $\boldsymbol{\Psi}$ stay the same, but the noise $\boldsymbol{\epsilon}$,
+and therefore the fitted vector $\tilde{\textbf{Y}}$, changes each time. The
+expectation $E[\cdot]$ below denotes the average over these repeated datasets.
+On average, the two terms in equation~\ref{eqn:missed_absorbed} become the bias
+and the variance of the fitted vector.
+
+\textbf{Bias:} In Section~\ref{sec:expectation_alpha}, $\boldsymbol{\alpha}_o$
+was unbiased because $\textbf{Y}_t = \boldsymbol{\Psi}\boldsymbol{\alpha}_t$. The
+Fourier model cannot represent $\textbf{Y}_t$ exactly. Since
+$E[\boldsymbol{\epsilon}_{col}] = \textbf{0}$, equation~\ref{eqn:fourier_projection}
+shows that on average the fitted vector is only
+$E[\tilde{\textbf{Y}}] = \textbf{Y}_{t,col}$. Using the definition of bias in
+equation~\ref{eqn:bias_definition} from Section~\ref{sec:mle}, the bias of the
+fitted vector is
+\begin{equation}
+  E[\tilde{\textbf{Y}}] - \textbf{Y}_t = \textbf{Y}_{t,col} - \textbf{Y}_t
+  = -\textbf{Y}_{t,left}.
+  \label{eqn:bias_fitted}
+\end{equation}
+It is a systematic error, which remains even if we average the fitted vectors
+over many noisy datasets. For a given $\boldsymbol{\Psi}$, it cannot be recovered
+by least squares, since it is orthogonal to the column space. It can only be
+reduced by changing the model, either by adding more basis functions, which also
+absorbs more noise, or by choosing basis functions that better match the
+underlying physics.
+
+\textbf{Variance:} The fitted vector also changes from one noisy dataset to
+another, because the noise changes the optimal parameters
+$\boldsymbol{\alpha}_o$. From equation~\ref{eqn:fourier_projection}, the only part
+of $\tilde{\textbf{Y}}$ that changes is $\boldsymbol{\epsilon}_{col}$, so the
+total variance of the fitted vector is
+$E\bigl[\|\boldsymbol{\epsilon}_{col}\|^2\bigr]$. As in
+Section~\ref{sec:noise_variance}, the noise has the same variance
+$\sigma_{\epsilon}^2$ along each of the $n$ directions, of which $r$ are in the
+column space. Therefore,
+\begin{equation}
+  E\bigl[\|\boldsymbol{\epsilon}_{col}\|^2\bigr] = r\sigma_{\epsilon}^2,
+  \qquad
+  E\bigl[\|\boldsymbol{\epsilon}_{left}\|^2\bigr] = (n-r)\sigma_{\epsilon}^2.
+  \label{eqn:noise_split}
+\end{equation}
+Since $r = m$ for the Fourier model, the variance is $m\sigma_{\epsilon}^2$, i.e.,
+each new column absorbs a further $\sigma_{\epsilon}^2$ of noise on average. The
+expected total noise is
+$E\bigl[\|\boldsymbol{\epsilon}\|^2\bigr] = n\sigma_{\epsilon}^2$, so the
+fraction absorbed by the fit is, on average,
+\begin{equation}
+  \frac{E\bigl[\|\boldsymbol{\epsilon}_{col}\|^2\bigr]}
+       {E\bigl[\|\boldsymbol{\epsilon}\|^2\bigr]}
+  = \frac{m\sigma_{\epsilon}^2}{n\sigma_{\epsilon}^2} = \frac{m}{n}.
+  \label{eqn:noise_fraction}
+\end{equation}
+For $n = 30$, this is $30\%$ for $m = 9$, but $97\%$ for $m = 29$. For a single
+dataset, the absorbed noise differs somewhat from the average. For example, for
+$m = 13$ and $\sigma_{\epsilon}^2 = 1$, the average is $13$, whereas our dataset
+gives $12.13$ (Table~\ref{tab:noise_absorbed}).
+
+\textbf{Trade-off:} Taking the expectation of equation~\ref{eqn:missed_absorbed},
+where $\textbf{Y}_{t,left}$ is fixed and only $\boldsymbol{\epsilon}_{col}$ is
+random, gives
+\begin{equation}
+  \begin{split}
+    E\bigl[\|\tilde{\textbf{Y}}-\textbf{Y}_t\|^2\bigr]
+    &= \|\textbf{Y}_{t,left}\|^2 +
+       E\bigl[\|\boldsymbol{\epsilon}_{col}\|^2\bigr] \\
+    &= \underbrace{\|\textbf{Y}_{t,left}\|^2}_{\text{bias}^2} +
+       \underbrace{m\sigma_{\epsilon}^2}_{\text{variance}}.
+  \end{split}
+  \label{eqn:bias_variance}
+\end{equation}
+Increasing $m$ reduces the bias but increases the variance. This is known as
+the bias--variance trade-off. Underfitting occurs when the bias dominates, and
+overfitting occurs when the increase in variance outweighs the reduction in
+bias. A more general bias--variance decomposition, which holds for any learning algorithm under squared
+error and not only for the least-squares method, is given in \cite[p.~149]{bishop2006pattern}.
+
+% \subsection{Expected error on new data}
+
+% Equation~\ref{eqn:bias_variance} compares the fit with the noiseless vector. In
+% practice, a model is tested on new measurements, which are noisy as well. Let
+% $\textbf{Y}_{new} = \textbf{Y}_t + \boldsymbol{\epsilon}_{new}$ be new
+% measurements at the same distances, with noise independent of the training data.
+% Since the distances are the same, the matrix $\boldsymbol{\Psi}$ does not change, and the model's
+% prediction for $\textbf{Y}_{new}$ is the same fitted vector
+% $\tilde{\textbf{Y}} = \boldsymbol{\Psi}\boldsymbol{\alpha}_o$, where $\boldsymbol{\alpha}_o$ was
+% estimated from the training data only. The prediction error is
+% \begin{equation}
+%   \textbf{Y}_{new} - \tilde{\textbf{Y}}
+%   = \textbf{Y}_t + \boldsymbol{\epsilon}_{new} - \tilde{\textbf{Y}}
+%   = \boldsymbol{\epsilon}_{new} - (\tilde{\textbf{Y}} - \textbf{Y}_t).
+% \end{equation}
+% Taking the squared length of both sides and then the expectation of each term, we
+% get
+% \begin{equation}
+%   E\bigl[\|\textbf{Y}_{new} - \tilde{\textbf{Y}}\|^2\bigr]
+%   = E\bigl[\|\boldsymbol{\epsilon}_{new}\|^2\bigr]
+%   - 2E\bigl[\boldsymbol{\epsilon}_{new}^T
+%     (\tilde{\textbf{Y}} - \textbf{Y}_t)\bigr]
+%   + E\bigl[\|\tilde{\textbf{Y}} - \textbf{Y}_t\|^2\bigr].
+%   \label{eqn:test_error_terms}
+% \end{equation}
+% We now compute the three terms on the right hand side. Each component of
+% $\boldsymbol{\epsilon}_{new}$ has mean $0$ and variance $\sigma_{\epsilon}^2$, so
+% the first term is
+% \begin{equation}
+%   E\bigl[\|\boldsymbol{\epsilon}_{new}\|^2\bigr]
+%   = \sum_{i=1}^{n} E\bigl[\epsilon_{new,i}^2\bigr]
+%   = n\sigma_{\epsilon}^2.
+% \end{equation}
+% The new noise is independent of $\tilde{\textbf{Y}}$, so the expectation of the
+% product in the second term is the product of the expectations,
+% \begin{equation}
+%   E\bigl[\boldsymbol{\epsilon}_{new}^T(\tilde{\textbf{Y}} - \textbf{Y}_t)\bigr]
+%   = E[\boldsymbol{\epsilon}_{new}]^T\,E[\tilde{\textbf{Y}} - \textbf{Y}_t]
+%   = 0.
+% \end{equation}
+% The third term is given by equation~\ref{eqn:bias_variance}. Substituting the
+% three terms into equation~\ref{eqn:test_error_terms} and dividing by $n$ gives the
+% expected MSE of the model on the new measurements,
+% \begin{equation}
+%   \frac{1}{n}E\bigl[\|\textbf{Y}_{new}-\tilde{\textbf{Y}}\|^2\bigr] =
+%   \underbrace{\sigma_{\epsilon}^2}_{\text{irreducible}} +
+%   \underbrace{\frac{1}{n}\|\textbf{Y}_{t,left}\|^2}_{\text{bias}^2} +
+%   \underbrace{\frac{m}{n}\sigma_{\epsilon}^2}_{\text{variance}}.
+%   \label{eqn:expected_test_error}
+% \end{equation}
+
+% This result extends the error decomposition in Section~\ref{sec1.3}.
+% Equation~\ref{eqn:CondMSE} showed that the MSE consists of an irreducible
+% variance and the squared difference between the best function
+% $E[H \mid W=w]$ and the chosen function $g(w)$. Here, the best function is the
+% true standing wave, and the irreducible variance is the noise variance
+% $\sigma_{\epsilon}^2$. Since the fitted curve is estimated from noisy data, the
+% squared difference splits further into bias and variance.
+
+% Even the best model cannot reduce the expected error on new data below
+% $\sigma_{\epsilon}^2$. The training error can fall below this value, but only
+% because the model absorbs noise. This is why the two curves in
+% Figure~\ref{fig:fourier_train_test_error} diverge: beyond $m = 13$, the absorbed
+% noise lowers the training error but increases the error on new data.
+
+\subsubsection{Expected error on new data}
+
+Equation~\ref{eqn:bias_variance} compares the fit with the noiseless vector. In practice, a model is
+tested on new measurements, which are noisy as well. Let
+$\textbf{Y}_{new} = \textbf{Y}_t + \boldsymbol{\epsilon}_{new}$ be $n$ new measurements at the same
+$n$ distances, with noise independent of the training data. Since the distances are the same, the
+matrix $\boldsymbol{\Psi}$ does not change, and the model's prediction for $\textbf{Y}_{new}$ is the
+same fitted vector $\tilde{\textbf{Y}} = \boldsymbol{\Psi}\boldsymbol{\alpha}_o$, where
+$\boldsymbol{\alpha}_o$ was estimated from the training data only. The prediction error is
+\begin{equation}
+  \textbf{Y}_{new} - \tilde{\textbf{Y}}
+  = \textbf{Y}_t + \boldsymbol{\epsilon}_{new} - \tilde{\textbf{Y}}
+  = \boldsymbol{\epsilon}_{new} - (\tilde{\textbf{Y}} - \textbf{Y}_t).
+\end{equation}
+Taking the squared length of both sides and then the expectation over both the training noise
+$\boldsymbol{\epsilon}$ and the new noise $\boldsymbol{\epsilon}_{new}$, we get
+\begin{equation}
+  E\bigl[\|\textbf{Y}_{new} - \tilde{\textbf{Y}}\|^2\bigr]
+  = E\bigl[\|\boldsymbol{\epsilon}_{new}\|^2\bigr]
+  - 2E\bigl[\boldsymbol{\epsilon}_{new}^T
+    (\tilde{\textbf{Y}} - \textbf{Y}_t)\bigr]
+  + E\bigl[\|\tilde{\textbf{Y}} - \textbf{Y}_t\|^2\bigr].
+  \label{eqn:test_error_terms}
+\end{equation}
+We now compute the three terms on the right hand side. Each component of
+$\boldsymbol{\epsilon}_{new}$ has mean $0$ and variance $\sigma_{\epsilon}^2$, so the first term is
+\begin{equation}
+  E\bigl[\|\boldsymbol{\epsilon}_{new}\|^2\bigr]
+  = \sum_{i=1}^{n} E\bigl[\epsilon_{new,i}^2\bigr]
+  = n\sigma_{\epsilon}^2.
+\end{equation}
+The new noise is independent of $\tilde{\textbf{Y}}$, so the expectation of the product in the second
+term is the product of the expectations,
+\begin{equation}
+  E\bigl[\boldsymbol{\epsilon}_{new}^T(\tilde{\textbf{Y}} - \textbf{Y}_t)\bigr]
+  = E[\boldsymbol{\epsilon}_{new}]^T\,E[\tilde{\textbf{Y}} - \textbf{Y}_t]
+  = 0.
+\end{equation}
+The third term is given by equation~\ref{eqn:bias_variance}. Substituting the three terms into
+equation~\ref{eqn:test_error_terms} and dividing by $n$ gives the expected MSE of the model on the
+new measurements,
+\begin{equation}
+  \frac{1}{n}E\bigl[\|\textbf{Y}_{new}-\tilde{\textbf{Y}}\|^2\bigr] =
+  \underbrace{\sigma_{\epsilon}^2}_{\text{irreducible}} +
+  \underbrace{\frac{1}{n}\|\textbf{Y}_{t,left}\|^2}_{\text{bias}^2} +
+  \underbrace{\frac{m}{n}\sigma_{\epsilon}^2}_{\text{variance}}.
+  \label{eqn:expected_test_error}
+\end{equation}
+For example, with $\sigma_{\epsilon}^2 = 1$ and the values of $\|\textbf{Y}_{t,left}\|^2$ in
+Table~\ref{tab:noise_absorbed}, the expected MSE is $3.46$ for $m = 3$, $1.72$ for $m = 13$ and
+$1.97$ for $m = 29$. The bias dominates for $m = 3$ and the variance for $m = 29$.
+
+\textbf{Generalization to any model:} The result above is for the least-squares method, but the same
+three terms appear for any learning algorithm under squared error. Let $\tilde{y}(x;\mathcal{D})$ be
+the curve that an algorithm learns from the training dataset $\mathcal{D}$, and let
+$y = y_t(x) + \epsilon$ be a new measurement at distance $x$, where $y_t(x)$ is the true function.
+In equation~\ref{eqn:CondMSE}, the chosen function $g$ is now $\tilde{y}(x;\mathcal{D})$, the best
+function is $E[y \mid x] = y_t(x)$, and the conditional variance is $\sigma_{\epsilon}^2$. For one
+training dataset, the MSE is therefore
+\begin{equation}
+  \int \bigl(\tilde{y}(x;\mathcal{D}) - y_t(x)\bigr)^2 f_X(x)\,dx + \sigma_{\epsilon}^2,
+  \label{eqn:loss_one_dataset}
+\end{equation}
+where $f_X(x)$ is the density of the distances. To average over many datasets, we add and subtract
+the average curve $E_{\mathcal{D}}[\tilde{y}(x;\mathcal{D})]$ inside the brackets and expand the
+square. The expectation of the cross term is zero, which gives \cite[p.~149]{bishop2006pattern}
+\begin{equation}
+  \begin{split}
+    \text{expected MSE} =
+    &\underbrace{\int \bigl(E_{\mathcal{D}}[\tilde{y}(x;\mathcal{D})] - y_t(x)\bigr)^2
+      f_X(x)\,dx}_{\text{bias}^2} \\
+    &+ \underbrace{\int E_{\mathcal{D}}\bigl[(\tilde{y}(x;\mathcal{D}) -
+      E_{\mathcal{D}}[\tilde{y}(x;\mathcal{D})])^2\bigr] f_X(x)\,dx}_{\text{variance}}
+    + \underbrace{\sigma_{\epsilon}^2}_{\text{irreducible}}.
+  \end{split}
+  \label{eqn:general_bias_variance}
+\end{equation}
+This extends the error decomposition in Section~\ref{sec1.3}. There, the MSE consisted of an
+irreducible variance and the squared difference between the best and the chosen function. Since the
+fitted curve is estimated from noisy data, this squared difference splits further into bias and
+variance.
+
+Equation~\ref{eqn:expected_test_error} is a special case of this result. When we test at the same
+$n$ distances as in the training data, each integral becomes an average over $x_1, \dots, x_n$. For
+the least-squares method, the bias term is then $\frac{1}{n}\|\textbf{Y}_{t,left}\|^2$ and the
+variance term is $\frac{m}{n}\sigma_{\epsilon}^2$.
+
+Even the best model cannot reduce the expected error on new data below $\sigma_{\epsilon}^2$. The
+training error can fall below this value, but only because the model absorbs noise. This is why the
+two curves in Figure~\ref{fig:fourier_train_test_error} diverge: beyond $m = 13$, the absorbed noise
+lowers the training error but increases the error on new data.
+

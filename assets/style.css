@@ -38,7 +38,7 @@ header p { color: var(--quiet); margin: 0 0 1.4rem; max-width: 26rem; }
 
 .layout { display: grid; grid-template-columns: 13rem minmax(0, 42rem); gap: 4rem; border-top: 1px solid var(--rule); padding-top: 2.5rem; margin-top: 1.5rem; }
 nav { font: 500 .9rem/1.4 var(--sans); }
-nav details { position: sticky; top: 2rem; }
+nav details { position: sticky; top: 2rem; max-height: calc(100vh - 4rem); overflow-y: auto; }
 nav summary { color: var(--quiet); cursor: pointer; }
 nav ol { list-style: none; margin: .75rem 0 0; padding: 0; }
 nav li { margin: .6rem 0; } nav .l3 { padding-left: 1rem; }
@@ -51,6 +51,10 @@ main li p { margin-bottom: .45rem; }
 main ul { margin: 0 0 1.15rem; padding-left: 1.4rem; }
 main h1, main h2 { font-size: 1.65rem; font-weight: 700; letter-spacing: -.015em; margin: 3.5rem 0 1rem; }
 main h3 { font-size: 1.25rem; margin: 2.5rem 0 .75rem; }
+main h4 { font-size: 1.08rem; margin: 2rem 0 .6rem; }
+main dl { margin: 0 0 1.15rem; }
+main dt { font-weight: 700; margin-top: .8rem; }
+main dd { margin: 0 0 0 1.4rem; }
 .header-section-number { color: var(--quiet); font-weight: 500; margin-right: .35em; }
 [id] { scroll-margin-top: 1.5rem; }
 .math.display { display: block; overflow-x: auto; overflow-y: hidden; padding: .15rem 0; }
@@ -68,18 +72,21 @@ figure { margin: 2.4rem 0; }
 .panel p { text-align: center; font: 500 .85rem var(--sans); margin: .4rem 0 0; color: var(--quiet); }
 .panel img { display: block; width: 100%; height: auto; background: #fff; border-radius: 4px; }
 .panels-1 .panel img { max-width: 34rem; margin: auto; }
+.wide .panel img { max-width: none; }
 figcaption { font-size: 1rem; line-height: 1.5; color: var(--quiet); margin-top: .8rem; }
 figcaption strong { color: var(--ink); }
 .missing { border: 1px dashed var(--quiet); border-radius: 4px; aspect-ratio: 4 / 3; display: grid; place-content: center; text-align: center; gap: .2rem; color: var(--quiet); font: 500 .85rem var(--sans); padding: .5rem; overflow-wrap: anywhere; }
 .panels-1 .missing { aspect-ratio: 2 / 1; }
-table { border-collapse: collapse; display: block; overflow-x: auto; font-size: 1rem; }
+table { border-collapse: collapse; display: block; overflow-x: auto; font-size: 1rem; margin: 2.2rem 0; }
+caption { text-align: left; color: var(--quiet); line-height: 1.5; padding-bottom: .7rem; }
+caption strong { color: var(--ink); }
 th, td { padding: .3rem .8rem; border-bottom: 1px solid var(--rule); }
 footer { margin-top: 5rem; padding-bottom: 3rem; color: var(--quiet); font-size: 1rem; }
 
 @media (max-width: 60rem) {
   header { grid-template-columns: 1fr; gap: .5rem; padding-top: 2rem; }
   .layout { grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-top: 1.25rem; }
-  nav details { position: static; }
+  nav details { position: static; max-height: none; }
 }
 @media (max-width: 34rem) {
   body { font-size: 1.06rem; }
